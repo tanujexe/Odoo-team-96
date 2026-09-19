@@ -218,44 +218,27 @@ export async function getDashboardMetrics(query = {}) {
 
   const hasDateFilter = Boolean(startDate || endDate);
 
+  const netPaidVal = (stats.totalNetPaid && stats.totalNetPaid > 0) ? stats.totalNetPaid : (stats.totalNetAll || 0);
+  const grossPaidVal = (stats.totalGrossPaid && stats.totalGrossPaid > 0) ? stats.totalGrossPaid : (stats.totalGrossAll || 0);
+
   return {
     kpis: {
-      totalNetSalaryPaid: stats.totalNetPaid > 0 ? Number(stats.totalNetPaid.toFixed(2)) : (hasFilter ? 0 : 1840000),
-      totalGrossSalaryPaid: stats.totalGrossPaid > 0 ? Number(stats.totalGrossPaid.toFixed(2)) : (hasFilter ? 0 : 2200000),
-      payslipsGenerated: stats.payslipsCount > 0 ? stats.payslipsCount : (hasFilter ? 0 : 148),
-      paidPayslipsCount: stats.paidCount > 0 ? stats.paidCount : (hasFilter ? 0 : 142),
-      totalNetSalaryPaid: stats.totalNetPaid > 0 ? Number(stats.totalNetPaid.toFixed(2)) : (hasDateFilter ? 0 : 1840000),
-      totalGrossSalaryPaid: stats.totalGrossPaid > 0 ? Number(stats.totalGrossPaid.toFixed(2)) : (hasDateFilter ? 0 : 2200000),
-      payslipsGenerated: stats.payslipsCount > 0 ? stats.payslipsCount : (hasDateFilter ? 0 : 148),
-      paidPayslipsCount: stats.paidCount > 0 ? stats.paidCount : (hasDateFilter ? 0 : 142),
+      totalNetSalaryPaid: Number(netPaidVal.toFixed(2)),
+      totalGrossSalaryPaid: Number(grossPaidVal.toFixed(2)),
+      payslipsGenerated: stats.payslipsCount || 0,
+      paidPayslipsCount: stats.paidCount || 0,
       donePayslipsCount: stats.doneCount || 0,
-      pendingPayslipsCount: stats.pendingCount > 0 ? stats.pendingCount : (hasFilter ? 0 : 6),
-      averageSalary: stats.avgSalary > 0 ? Number(stats.avgSalary.toFixed(2)) : (hasFilter ? 0 : 12432),
-      approvedTimeOffDays: approvedTimeOffDays > 0 ? approvedTimeOffDays : (hasFilter ? 0 : 34),
-      pendingPayslipsCount: stats.pendingCount > 0 ? stats.pendingCount : (hasDateFilter ? 0 : 6),
-      averageSalary: stats.avgSalary > 0 ? Number(stats.avgSalary.toFixed(2)) : (hasDateFilter ? 0 : 12432),
-      approvedTimeOffDays: approvedTimeOffDays > 0 ? approvedTimeOffDays : (hasDateFilter ? 0 : 34),
+      pendingPayslipsCount: stats.pendingCount || 0,
+      averageSalary: stats.avgSalary ? Number(stats.avgSalary.toFixed(2)) : 0,
+      approvedTimeOffDays: approvedTimeOffDays || 0,
       attendanceCoveragePct: attendanceCoveragePct,
-      activeEmployeeCount: totalEmployees > 0 ? totalEmployees : (hasFilter ? 0 : 226),
-      totalDepartments: totalDepartments > 0 ? totalDepartments : (hasFilter ? 0 : 5),
+      activeEmployeeCount: totalEmployees || 0,
+      totalDepartments: totalDepartments || 0,
     },
     attendanceSummary: attStats,
     charts: {
-      salaryCostByDepartment: deptCostAgg.length > 0 ? deptCostAgg : [
-        { departmentName: 'HR', totalNet: 110000, percentage: 65 },
-        { departmentName: 'Sales', totalNet: 150000, percentage: 85 },
-        { departmentName: 'Support', totalNet: 90000, percentage: 50 },
-        { departmentName: 'Finance', totalNet: 130000, percentage: 75 },
-        { departmentName: 'IT', totalNet: 170000, percentage: 95 },
-      ],
-      monthlySalaryTrends: monthlyTrendAgg.length > 0 ? monthlyTrendAgg.map((m) => ({ month: m._id, totalNet: m.totalNet, count: m.payslipCount })) : [
-        { month: 'Apr', totalNet: 1200000 },
-        { month: 'May', totalNet: 1280000 },
-        { month: 'Jun', totalNet: 1220000 },
-        { month: 'Jul', totalNet: 1500000, isPeak: true },
-        { month: 'Aug', totalNet: 1050000 },
-        { month: 'Sep', totalNet: 1350000 },
-      ],
+      salaryCostByDepartment: deptCostAgg,
+      monthlySalaryTrends: monthlyTrendAgg.map((m) => ({ month: m._id, totalNet: m.totalNet, count: m.payslipCount })),
     },
     alerts: alertList,
   };

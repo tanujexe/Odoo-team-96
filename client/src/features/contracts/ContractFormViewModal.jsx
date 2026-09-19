@@ -21,17 +21,22 @@ import {
 } from 'lucide-react';
 import { mockDepartments, mockWorkingSchedules } from '../../lib/api/mockData';
 
+const DEFAULT_SCHEDULES = [];
+const DEFAULT_SALARY_STRUCTURES = [];
+
 export function ContractFormViewModal({
   isOpen,
   onClose,
   contract,
-  schedules = [],
-  salaryStructures = [],
+  schedules = DEFAULT_SCHEDULES,
+  salaryStructures = DEFAULT_SALARY_STRUCTURES,
   onSave,
   isSaving = false,
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
+
+  const contractId = contract?.id || contract?._id || contract?.contractCode;
 
   useEffect(() => {
     if (contract) {
@@ -65,7 +70,7 @@ export function ContractFormViewModal({
       });
       setIsEditing(false);
     }
-  }, [contract, schedules, salaryStructures]);
+  }, [contractId, isOpen]);
 
   if (!contract) return null;
 

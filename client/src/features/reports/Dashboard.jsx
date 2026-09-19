@@ -51,20 +51,22 @@ export function ExecutiveDashboard() {
     queryKey: ['dashboardMetrics', { datePreset, departmentId, employeeType, company }],
     queryFn: () => fetchDashboardMetrics({ datePreset, departmentId, employeeType, company }),
     enabled: role !== ROLES.EMPLOYEE,
+    refetchInterval: 3000,
+    refetchOnWindowFocus: true,
   });
 
   const kpis = dashboard?.kpis || {};
   const charts = dashboard?.charts || { salaryCostByDepartment: [], monthlySalaryTrends: [] };
   const alerts = dashboard?.alerts || [];
 
-  // Default / fallback values matching the design screenshot
-  const totalNet = kpis.totalNetSalaryPaid !== undefined && kpis.totalNetSalaryPaid !== 0 ? formatCurrency(kpis.totalNetSalaryPaid) : '₹18.4L';
-  const payslipsCount = kpis.payslipsGenerated || 148;
-  const paidCount = kpis.paidPayslipsCount || 142;
-  const pendingCount = payslipsCount - paidCount > 0 ? payslipsCount - paidCount : 6;
-  const avgSalary = kpis.averageSalary !== undefined && kpis.averageSalary !== 0 ? formatCurrency(kpis.averageSalary) : '₹12,432';
-  const timeOffDays = kpis.approvedTimeOffDays || 34;
-  const attendancePct = kpis.attendanceCoveragePct || 94;
+  // Real live database metric values
+  const totalNet = formatCurrency(kpis.totalNetSalaryPaid ?? 0);
+  const payslipsCount = kpis.payslipsGenerated ?? 0;
+  const paidCount = kpis.paidPayslipsCount ?? 0;
+  const pendingCount = kpis.pendingPayslipsCount ?? Math.max(0, payslipsCount - paidCount);
+  const avgSalary = formatCurrency(kpis.averageSalary ?? 0);
+  const timeOffDays = kpis.approvedTimeOffDays ?? 0;
+  const attendancePct = kpis.attendanceCoveragePct ?? 0;
 
   // Department Bar Chart Data
   const deptBarData = charts.salaryCostByDepartment && charts.salaryCostByDepartment.length > 0
@@ -141,6 +143,7 @@ export function ExecutiveDashboard() {
               onChange={(e) => setDatePreset(e.target.value)}
               className="text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900 cursor-pointer"
             >
+              <option value="ALL">All Time</option>
               <option value="CURRENT_MONTH">Sep 2026</option>
               <option value="LAST_30_DAYS">Aug 2026</option>
               <option value="Q3_2026">Q3 2026</option>
@@ -216,7 +219,7 @@ export function ExecutiveDashboard() {
                   TOTAL NET SALARY PAID
                 </span>
                 <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 font-bold text-xs flex items-center justify-center shrink-0">
-                  ₹
+                  <DollarSign className="w-4 h-4" />
                 </div>
               </div>
               <div className="mt-3">

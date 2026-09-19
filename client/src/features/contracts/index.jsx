@@ -916,6 +916,8 @@ export default function ContractsFeature() {
         isOpen={!!selectedContract}
         onClose={() => setSelectedContract(null)}
         contract={selectedContract}
+        schedules={schedules}
+        salaryStructures={salaryStructures}
         onSave={(data) => updateContractMutation.mutate(data)}
         isSaving={updateContractMutation.isPending}
       />

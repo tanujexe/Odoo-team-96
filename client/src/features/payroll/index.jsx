@@ -107,9 +107,8 @@ export default function PayrollFeature() {
     enabled: !!selectedPayrunId,
   });
 
-  const activePayrun = currentPayrun || payruns.find((p) => p.id === selectedPayrunId) || mockPayruns[0];
-
   const currentPayrun = currentPayrunData?.payrun || currentPayrunData;
+  const activePayrun = currentPayrun || payruns.find((p) => p.id === selectedPayrunId) || mockPayruns[0];
   const payslips = currentPayrunData?.payslips || [];
 
   const { data: employees = [] } = useQuery({
