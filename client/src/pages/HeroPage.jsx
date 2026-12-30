@@ -196,11 +196,12 @@ export default function HeroPage() {
       )}
 
       {/* =========================================================================
-          01 — HERO SECTION
+          01 — HERO SECTION (Asymmetric 3D Editorial SaaS Composition)
           ========================================================================= */}
-      <section className="relative pt-36 pb-20 md:pt-44 md:pb-28 overflow-hidden subtle-dots">
-        {/* Subtle background glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[750px] h-[380px] bg-gradient-to-tr from-[#F3E5D4]/40 to-[#EAD8C3]/30 blur-[130px] rounded-full pointer-events-none -z-10 animate-pulse-glow" />
+      <section className="relative bg-gradient-to-br from-[#231B16] via-[#1C1613] to-[#130E0B] text-white pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-20 overflow-hidden">
+        {/* Subtle ambient background glows */}
+        <div className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#B86B30]/20 blur-[130px]" />
+        <div className="pointer-events-none absolute bottom-0 right-0 w-[480px] h-[480px] rounded-full bg-[#E08A45]/15 blur-[140px]" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Main Asymmetric Showcase Panel */}
@@ -227,24 +228,13 @@ export default function HeroPage() {
               />
             </svg>
 
-            {/* Path 1: Top full-width sweep */}
-            <path
-              d="M -100 80 Q 960 10 2020 140"
-              stroke="#E8DFD1"
-              strokeWidth="2"
-              strokeOpacity="0.4"
-              strokeDasharray="6 6"
-            />
-            <path
-              d="M -100 80 Q 960 10 2020 140"
-              stroke="url(#beamGrad1)"
-              strokeWidth="4"
-              strokeLinecap="round"
-              className="animate-moving-line"
-              filter="url(#glowFilter)"
+            {/* Mobile/Tablet warm rounded backdrop behind character */}
+            <div
+              aria-hidden="true"
+              className="lg:hidden absolute inset-x-2 sm:inset-x-6 top-44 sm:top-40 bottom-36 sm:bottom-28 rounded-[2.5rem] bg-gradient-to-br from-[#FAF3EA] via-[#F1C99B] to-[#C97836] opacity-95 -z-0"
             />
 
-            {/* LEFT COLUMN — Bold Brand Headline & Primary CTA */}
+            {/* LEFT COLUMN — Calligraphic Brand Headline & Primary CTA */}
             <motion.div
               variants={staggerContainer}
               initial="hidden"
@@ -260,25 +250,42 @@ export default function HeroPage() {
 
               <motion.h1
                 variants={fadeUp}
-                className="font-inter text-4xl sm:text-5xl lg:text-[42px] xl:text-[52px] font-black tracking-[-0.03em] leading-[1.03] text-white mb-4"
+                className="flex items-baseline justify-center lg:justify-start leading-none text-white mb-4 select-none whitespace-nowrap"
               >
-                PEOPLE<span className="text-[#E08A45]">PAY</span>360
+                <span className="font-logo-serif text-5xl sm:text-6xl xl:text-[66px] font-normal tracking-tight">
+                  People
+                </span>
+                <span className="font-logo-script text-[#E08A45] text-[68px] sm:text-[84px] xl:text-[96px] leading-[0.72] -ml-1 sm:-ml-1.5 mr-[-0.12em] font-normal drop-shadow-[0_6px_18px_rgba(224,138,69,0.35)]">
+                  P
+                </span>
+                <span className="font-logo-serif text-5xl sm:text-6xl xl:text-[66px] font-normal tracking-tight">
+                  ay
+                </span>
+                <span className="font-logo-serif text-2xl sm:text-3xl xl:text-[34px] font-light text-[#F3C89B]/90 ml-1 tracking-wide">
+                  360
+                </span>
               </motion.h1>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-            className="text-center max-w-5xl lg:max-w-6xl mx-auto flex flex-col items-center"
-          >
+              <motion.p
+                variants={fadeUp}
+                className="text-xs sm:text-sm font-semibold tracking-wide uppercase text-white/80 leading-relaxed max-w-xs mx-auto lg:mx-0 mb-7"
+              >
+                Connected operations that turn attendance &amp; contracts into{' '}
+                <span className="text-[#F3B073]">accurate payroll</span>
+              </motion.p>
 
-            {/* Main Heading — Line 1: Unified HR & Automated, Line 2: Payroll. */}
-            <motion.h1 variants={fadeUp} className="font-inter text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[80px] font-extrabold tracking-tight text-[#1A1513] leading-[1.1] mb-4 relative">
-              <span className="inline-block whitespace-normal sm:whitespace-nowrap text-stroke-animate">Unified HR & Automated</span>
-              <br />
-              <span className="inline-block text-stroke-animate">Payroll.</span>
-            </motion.h1>
+              <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                <a
+                  href="/login"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#E08A45] to-[#B86B30] hover:from-[#F0A05A] hover:to-[#C97836] text-[#1C1613] font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-[0_12px_30px_-8px_rgba(224,138,69,0.55)] ring-2 ring-[#1C1613]/40 transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.03] cursor-pointer"
+                >
+                  <span>Launch App</span>
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </a>
+              </motion.div>
+            </motion.div>
 
             {/* CENTER COLUMN — Transparent 3D Character Illustration */}
             <motion.div
@@ -322,13 +329,15 @@ export default function HeroPage() {
             </motion.div>
           </div>
 
-          {/* BOTTOM ROW — 3 Overlapping Warm-Gradient SaaS Feature Cards */}
-          <div className="relative z-30 mt-8 lg:-mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto">
+          {/* BOTTOM ROW — 3 Overlapping Organic-Shape SaaS Feature Cards */}
+          <div className="relative z-30 mt-8 lg:-mt-8 grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto">
             {[
               {
                 title: 'Employees & Contracts',
                 desc: 'Centralized profiles, departments, schedules, and period-aware salary contracts.',
                 target: 'core-platform',
+                radius: '38px 18px 34px 20px / 22px 32px 18px 36px',
+                rotate: -1.5,
                 icon: (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                 ),
@@ -337,6 +346,8 @@ export default function HeroPage() {
                 title: 'Attendance & Time Off',
                 desc: 'Real-time check-in/out logs, leave approvals, and automatic balance tracking.',
                 target: 'role-based',
+                radius: '20px 42px 18px 38px / 34px 20px 36px 22px',
+                rotate: 1.2,
                 icon: (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 ),
@@ -345,6 +356,8 @@ export default function HeroPage() {
                 title: 'Payroll & PDF Payslips',
                 desc: 'Rule-based payrun computation, statutory deductions, and instant PDF delivery.',
                 target: 'payroll-engine',
+                radius: '40px 22px 30px 16px / 24px 36px 20px 34px',
+                rotate: -1.1,
                 icon: (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 ),
@@ -354,12 +367,13 @@ export default function HeroPage() {
                 key={card.title}
                 href={`#${card.target}`}
                 onClick={(e) => scrollToSection(e, card.target)}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+                style={{ borderRadius: card.radius }}
+                initial={{ opacity: 0, y: 20, rotate: card.rotate }}
+                animate={{ opacity: 1, y: 0, rotate: card.rotate }}
                 transition={{ delay: 0.25 + i * 0.08, type: 'spring', stiffness: 120, damping: 20 }}
-                whileHover={{ y: -6, scale: 1.02 }}
+                whileHover={{ y: -8, scale: 1.03, rotate: 0 }}
                 whileTap={{ scale: 0.99 }}
-                className="group relative flex items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-br from-[#FBF4EB] via-[#F2CFA8] to-[#D98B4E] text-[#1C1613] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)] border border-white/40 hover:border-white/70 transition-colors cursor-pointer overflow-hidden"
+                className="group relative flex items-center justify-between gap-4 p-5 sm:p-6 bg-gradient-to-br from-[#FBF4EB] via-[#F2CFA8] to-[#D98B4E] text-[#1C1613] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)] border border-white/40 hover:border-white/75 transition-colors cursor-pointer overflow-hidden"
               >
                 <div className="min-w-0">
                   <h3 className="text-sm sm:text-base font-extrabold tracking-tight text-[#1C1613] mb-1">
