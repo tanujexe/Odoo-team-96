@@ -298,6 +298,7 @@ npm run build --workspace client
 
 ## Documentation
 
+- [Developer documentation](docs/DEVELOPER_DOCUMENTATION.md)
 - [Product requirements](docs/hackathon-build/PRD.md)
 - [Technical specification](docs/hackathon-build/spec.md)
 - [Build checklist](docs/hackathon-build/checklist.md)
