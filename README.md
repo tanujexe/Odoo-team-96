@@ -1,8 +1,8 @@
 # PeoplePay360
 
-PeoplePay360 is an integrated HR and payroll operations platform. It connects employee records, historical contracts, working schedules, attendance, time off, salary configuration, payroll runs, payslips, document delivery, and reporting in one workflow.
+PeoplePay360 is an integrated HR and payroll operations platform. It connects employee records, historical contracts, working schedules, attendance, time off, salary configuration, payroll runs, payslips, document delivery, and live reporting in one workflow.
 
-The project is built for a local/demo environment with a React/Vite client, an Express API, and MongoDB persistence.
+The project consists of a responsive React/Vite client, an Express REST API, and MongoDB persistence via Mongoose.
 
 ## Contents
 
@@ -23,16 +23,22 @@ The project is built for a local/demo environment with a React/Vite client, an E
 
 ## Features
 
+### Public landing page & authentication
+
+- Asymmetric editorial hero featuring the calligraphic **PeoplePay360** wordmark, a transparent 3D HR character illustration, sweeping organic wave dividers, and sculpted cards with hover morphing.
+- Spring-damped scroll animations (`framer-motion`), smooth scrolling, and `prefers-reduced-motion` accessibility support.
+- Responsive dual-panel glassmorphism login page (`/login`) sized to fit cleanly inside a single desktop viewport with quick demo access pills.
+
 ### HR operations
 
 - Employee master records with department, position, manager, schedule, status, and bank details.
-- Employee list and workspace views with related-record smart actions.
+- Kanban and list views with related-record modals whose tabs (**Work**, **Contracts**, **Attendance**, **Time Off**, **Payroll**) pull live data from MongoDB.
 - Historical employment contracts with date-aware payroll contract resolution.
 - Working schedules with daily start, end, break, and calculated weekly hours.
 
 ### Attendance and time off
 
-- Employee self-service check-in and check-out.
+- Employee self-service check-in and check-out backed directly by live database records.
 - Worked-hour calculation and missing check-out exception detection.
 - Authorized attendance corrections with audit information.
 - Time-off types, allocations, requests, approvals, refusals, cancellations, and balance consumption.
@@ -40,30 +46,31 @@ The project is built for a local/demo environment with a React/Vite client, an E
 
 ### Payroll
 
-- Salary structures with ordered salary rules.
-- Fixed, percentage, and constrained formula rule calculations.
+- Salary structures with ordered salary rules (`FIXED`, percentage, and formula calculations).
 - Two-step payrun wizard with explicit employee selection.
 - Payrun lifecycle: `DRAFT` -> `COMPUTED` -> `VALIDATED` -> `PAID`.
-- Persisted payslip rule lines showing basic pay, allowances, deductions, gross, and net values.
+- Individual payslip creation, detail views, and persisted rule lines showing basic pay, allowances, deductions, gross, and net values.
 - Blocking payroll warnings for missing or ambiguous contracts and other validation issues.
 - Individual PDF payslips and bulk payslip delivery status.
 
-### Reporting and administration
+### Reporting, UI & administration
 
-- Dashboard data aggregated from live HR, attendance, leave, and payroll records.
-- Role-aware navigation and server-side authorization.
-- User and role administration for authorized users.
+- Executive payroll dashboard and HR management dashboard aggregated from live MongoDB data.
+- Fully responsive layout across mobile, tablet, laptop, and desktop viewports (`100dvh` app shell, wrapping pagination, responsive filter & KPI grids).
+- Viewport-centered portal modals (`Modal.jsx`) with pinned headers/footers and smooth internal scrolling.
+- Smooth route transitions (`.page-fade-in`) inside the authenticated app shell.
+- Role-aware navigation, server-side authorization, and user/role administration for authorized users.
 - Standard JSON response and error envelopes across the API.
 
 ## Technology
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 18, JSX, Vite, React Router |
-| UI | Tailwind CSS, Lucide React, Framer Motion |
-| Client data | TanStack Query, React Hook Form, Zod |
-| Backend | Node.js, Express, modern JavaScript |
-| Database | MongoDB with Mongoose |
+| Frontend | React 18, JSX, Vite 5, React Router 6 |
+| UI & Motion | Tailwind CSS, Lucide React, Framer Motion |
+| Client Data | TanStack Query, React Hook Form, Zod |
+| Backend | Node.js (ESM), Express 4 |
+| Database | MongoDB with Mongoose 8 |
 | Authentication | JWT and bcryptjs |
 | Documents | PDFKit |
 | Email | Nodemailer / SMTP or development fallback |
@@ -72,39 +79,45 @@ The project is built for a local/demo environment with a React/Vite client, an E
 ## Project structure
 
 ```text
-PeoplePay/
+Odoo-team-96/
 ├── client/
+│   ├── public/               # Logo, hero character PNG, SPA _redirects
 │   ├── src/
-│   │   ├── app/              # Router, layout, providers, authentication
-│   │   ├── components/       # Shared UI and payroll workflow components
-│   │   ├── features/         # HR, attendance, time off, payroll, reports, admin
-│   │   ├── lib/api/          # Client API modules and mock data
-│   │   ├── pages/            # Standalone pages
+│   │   ├── app/              # Router, responsive AppLayout, AuthContext, guards
+│   │   ├── components/       # Shared UI (portal Modal, Card, Table, Pagination, PayrunWizard)
+│   │   ├── features/         # admin, attendance, auth, contracts, employees, payroll, reports, schedules, time-off
+│   │   ├── lib/api/          # Client API modules (relative /api proxy in dev)
+│   │   ├── pages/            # HeroPage landing page
+│   │   ├── styles/           # Tailwind base, custom fonts, smooth & organic card styles
 │   │   └── tests/            # Client unit and integration tests
-│   └── vite.config.js
+│   ├── .env.production       # Production API base URL
+│   ├── vercel.json           # Client deployment config
+│   └── vite.config.js        # Dev server (:3000) and /api proxy (:5000)
 ├── server/
 │   ├── src/
+│   │   ├── config/           # Env loader and MongoDB connection
 │   │   ├── controllers/      # HTTP request handlers
-│   │   ├── middleware/        # Authentication, authorization, ownership, errors
-│   │   ├── models/            # Mongoose models
-│   │   ├── payroll/           # Calculator, rule engine, contract and warnings
-│   │   ├── routes/            # REST route definitions
-│   │   ├── seed/              # Demo database seed
-│   │   ├── services/          # Domain workflows
-│   │   └── tests/             # API, domain, and workflow tests
+│   │   ├── middleware/       # Auth, RBAC, ownership, response envelope, errors
+│   │   ├── models/           # Mongoose schemas
+│   │   ├── payroll/          # Rule engine, calculator, contract resolver, warnings
+│   │   ├── routes/           # REST route modules
+│   │   ├── seed/             # Demo database seeder and cleanup scripts
+│   │   ├── services/         # Domain business logic
+│   │   ├── tests/            # API, domain, and workflow tests
+│   │   ├── app.js            # Express app (includes GET / status & /favicon.ico)
+│   │   └── server.js         # HTTP server entry point
 │   └── package.json
-├── docs/                      # Product, API, build, and demo documentation
-├── .env.example               # Environment variable template
-└── package.json               # Workspace scripts
+├── docs/                     # PRD, spec, API contracts, demo script, build notes
+├── vercel.json               # Root deployment config
+├── .env.example              # Environment variable template
+└── package.json              # npm workspaces root scripts
 ```
 
 ## Requirements
 
 - Node.js 18 or newer
 - npm 9 or newer
-- MongoDB 6 or newer, running locally or available through a connection URI
-
-MongoDB must be reachable before starting the server or running the seed command.
+- MongoDB 6 or newer, running locally or accessible via Atlas / connection URI
 
 ## Installation
 
@@ -114,7 +127,7 @@ From the repository root:
 npm install
 ```
 
-Create the environment file:
+Create the root environment file:
 
 ```powershell
 Copy-Item .env.example .env
@@ -126,11 +139,13 @@ On macOS/Linux:
 cp .env.example .env
 ```
 
-Update `MONGODB_URI` if MongoDB is not using the default local database.
+Update `MONGODB_URI` in `.env` with your local or MongoDB Atlas connection string.
+
+> Local `.env`, `.env.local`, `client/.env`, and `server/.env` files are ignored by `.gitignore`—never commit real credentials.
 
 ## Configuration
 
-The server loads `.env` from the repository root or from `server/.env`.
+### Backend (`/.env` or `server/.env`)
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -145,30 +160,32 @@ The server loads `.env` from the repository root or from `server/.env`.
 | `SMTP_USER` | Empty | SMTP username |
 | `SMTP_PASS` | Empty | SMTP password |
 
-Do not commit `.env` or real credentials. Use a strong `JWT_SECRET` outside local development.
+### Frontend (`client/.env` / `client/.env.production`)
+
+| Variable | Local Development | Production |
+| --- | --- | --- |
+| `VITE_API_URL` | Leave empty (uses Vite `/api` proxy to `http://localhost:5000`) | Set in `client/.env.production` to your deployed backend URL |
 
 ## Running the application
 
-Start both applications from the repository root:
+Start both the backend and frontend concurrently from the repository root:
 
 ```bash
 npm run dev
 ```
 
-The services are available at:
+- **Frontend:** `http://localhost:3000`
+- **Backend API root:** `http://localhost:5000` (returns service status JSON)
+- **Health check:** `http://localhost:5000/api/health`
 
-- Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:5000`
-- Health check: `http://localhost:5000/api/health`
-
-To run each service separately:
+Run services individually:
 
 ```bash
 npm run dev:server
 npm run dev:client
 ```
 
-To run the production-style server or preview the built client:
+Production build & preview:
 
 ```bash
 npm run start --workspace server
@@ -182,43 +199,43 @@ npm run preview --workspace client
 npm run seed
 ```
 
-The seed script clears the PeoplePay360 collections and recreates departments, schedules, employees, users, contracts, salary structures, salary rules, attendance, time-off records, payruns, and payslips. Use it only against a development/demo database.
+> The seed script clears the PeoplePay360 collections and recreates departments, schedules, employees, users, contracts, salary structures, salary rules, attendance, time-off records, payruns, and payslips. Use it only against a development/demo database.
 
 ## Demo accounts
 
-All seeded accounts use the password `Password123!`.
+All seeded accounts use the password `Password123!`:
 
-| Email | Role | Purpose |
+| Email | Role | Access |
 | --- | --- | --- |
 | `employee@peoplepay.com` | Employee | Self-service attendance and time off |
-| `hrmanager@peoplepay.com` | HR Manager | Employee, contract, schedule, attendance, and leave operations |
+| `hrmanager@peoplepay.com` | HR Manager | Employees, contracts, schedules, attendance, and leave operations |
 | `payrolluser@peoplepay.com` | HR Payroll User | Read salary configuration and operate payroll |
 | `payrollmanager@peoplepay.com` | HR Payroll Manager | Full HR and payroll configuration |
-| `admin@peoplepay.com` | Admin | Full system administration |
+| `admin@peoplepay.com` | Admin | Full system and user administration |
+
+Use the **Quick Demo Access** pills on `/login` to switch between seeded accounts (the sidebar demo role switcher is intentionally disabled).
 
 ## Application workflows
 
 ### Employee onboarding
 
-1. Create an employee and assign a department and working schedule.
-2. Configure the schedule's daily working times; weekly hours are calculated.
-3. Create one or more historical contracts for the employee.
-4. Assign the applicable salary structure to the current contract.
+1. Click **New** on **Employees** to open the **New Employee Account & Contract Setup** modal.
+2. Fill in account/profile details (Section 1) and employment contract terms (Section 2). Both employee codes and contract codes support auto-generation.
+3. Optional bank details can be added immediately or updated later.
 
 ### Attendance and leave
 
-1. An employee checks in and checks out through the Attendance area.
-2. The server calculates worked hours from the timestamps.
+1. Employees check in and check out from **Attendance**; records are saved directly in MongoDB.
+2. The server calculates worked hours and flags missing check-outs.
 3. Authorized HR users correct exceptions with an audit reason.
-4. An employee submits a time-off request against an allocation.
-5. HR approves or refuses it; approved requests consume the allocation once.
+4. Employees submit time-off requests against allocations; HR approves or refuses them.
 
 ### Payroll
 
-1. Configure a salary structure and ordered rules.
-2. Create a payrun by selecting the salary structure, period, and employees.
-3. Compute payslips using the contract applicable to the payroll period.
-4. Resolve blocking warnings before validation.
+1. Configure salary structures and ordered rules under **Payroll**.
+2. Create a payrun via the two-step wizard (structure, period, and selected employees).
+3. Compute payslips using period-aware contract resolution.
+4. Resolve any blocking warnings before validation.
 5. Validate the payrun, mark it paid, download PDFs, or send payslips.
 
 ## Roles and permissions
@@ -231,18 +248,19 @@ All seeded accounts use the password `Password123!`.
 | HR Payroll Manager | Full HR and payroll operations, including salary structures and rules |
 | Admin | Full application and user administration |
 
-Authorization is enforced on the backend. Hiding a frontend button is only a usability feature and is not treated as a security boundary.
+Authorization is enforced server-side. Hiding frontend controls is only a usability convenience.
 
 ## API overview
 
 All successful responses use `{ data, meta? }`. Errors use `{ error: { code, message, fields?, warnings? } }`.
 
-| Resource | Base path | Examples |
+| Resource | Base path | Description |
 | --- | --- | --- |
-| Health | `/api` | `GET /api/health` |
+| Root status | `/` | Backend status JSON (`GET /`) |
+| Health | `/api` | `GET /api/health` (includes MongoDB connection status) |
 | Authentication | `/api/auth` | `POST /api/auth/login`, `GET /api/auth/me` |
 | Users | `/api/users` | User and role administration |
-| Employees | `/api/employees` | Employee CRUD and related counts |
+| Employees | `/api/employees` | Employee CRUD and related details |
 | Schedules | `/api/schedules` | Working schedule CRUD |
 | Contracts | `/api/contracts` | Historical contracts and period resolution |
 | Attendance | `/api/attendance` | Check-in, check-out, correction, and queries |
@@ -253,24 +271,22 @@ All successful responses use `{ data, meta? }`. Errors use `{ error: { code, mes
 | Payslips | `/api/payslips` | Payslip details, compute, pay, and PDFs |
 | Dashboard | `/api/dashboard` | Live KPI and reporting aggregates |
 
-Protected requests use:
+Protected requests require:
 
 ```http
 Authorization: Bearer <jwt-token>
 ```
 
-The complete request and response contract is documented in [docs/api-contracts.md](docs/api-contracts.md).
+Full request/response contracts are documented in [docs/api-contracts.md](docs/api-contracts.md).
 
 ## Testing
-
-Run the complete client and server suites:
 
 ```bash
 npm run test:server
 npm run test:client
 ```
 
-Useful focused commands:
+Focused commands:
 
 ```bash
 npm test --workspace server -- payroll
@@ -278,7 +294,7 @@ npm test --workspace client -- src/tests/payroll
 npm run build --workspace client
 ```
 
-Server integration tests may require a MongoDB test database. Keep test and demo databases separate.
+> `server/src/tests/seed/seed.test.js` clears and re-seeds the configured MongoDB database—always point tests at a development/test database, never production data.
 
 ## Documentation
 
@@ -291,6 +307,6 @@ Server integration tests may require a MongoDB test database. Keep test and demo
 
 ## Scope and limitations
 
-PeoplePay360 is a local/demo-ready operations platform. The current scope does not include tax localization, bank transfer execution, biometric or geolocation attendance verification, or multi-country payroll. SMTP delivery requires valid SMTP credentials; without them, development delivery behavior should be treated as a simulation/logging path.
+PeoplePay360 is a local/demo-ready operations platform. Current scope does not include tax localization, bank transfer execution, biometric/geolocation attendance verification, or multi-country payroll. Some department dropdowns still use shared defaults until a dedicated `/api/departments` endpoint is added. SMTP delivery requires valid credentials; without them, delivery falls back to development logging.
 
-For production use, configure a managed MongoDB deployment, rotate the JWT secret, use secure secret storage, configure a real email provider, enable HTTPS, and review all authorization and audit policies.
+For production deployment, configure a managed MongoDB cluster, rotate `JWT_SECRET`, enable HTTPS, set `VITE_API_URL` to your deployed API, configure a real SMTP provider, and review all authorization policies.
