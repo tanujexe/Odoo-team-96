@@ -1,0 +1,37 @@
+# PeoplePay360
+
+> Unified HR, Attendance, Time Off, and Automated Payroll SaaS platform connecting employee records, period-aware contracts, working schedules, live attendance, leave approvals, rule-based payroll runs, PDF payslips, and real-time analytics in one workspace.
+
+## What PeoplePay360 Does
+PeoplePay360 replaces disconnected HR spreadsheets with a single connected operational workflow:
+Employee Record -> Working Schedule -> Period-Aware Contract -> Attendance & Time Off -> Salary Structure & Ordered Rules -> Payrun Computation -> Validation & Approval -> PDF Payslips -> Live Dashboards.
+
+## Core Modules
+- **Employee Management**: Master directory with Kanban/list views, onboarding modal (account + contract + bank details), and live-queried detail tabs.
+- **Contracts & Working Schedules**: Historical employment contracts with date-aware payroll period resolution and weekly shift schedules.
+- **Attendance Tracking**: Self-service check-in/check-out, worked-hour calculation, missing check-out exception detection, and audited corrections.
+- **Time Off Management**: Leave types, allocations, full/half-day requests, approval/refusal/cancellation workflows, and single-consumption balance tracking.
+- **Payroll Engine**: Salary structures, ordered salary rules, two-step payrun wizard, lifecycle (`DRAFT` -> `COMPUTED` -> `VALIDATED` -> `PAID`), and blocking warning checks.
+- **Payslips & Delivery**: Persisted rule-line breakdowns, downloadable PDF payslips (PDFKit), and bulk email delivery (Nodemailer).
+- **Analytics & Reports**: Live Payroll Dashboard, HR Management Dashboard, Employee Self-Service Dashboard, and CSV-exportable reports.
+- **Administration**: User directory, role assignment, account management, and employee ID linking.
+
+## Roles & Access Control (RBAC)
+1. **Employee** (`EMPLOYEE`): Self-service profile, attendance, time off, and own payslips.
+2. **HR Manager** (`HR_MANAGER`): Employees, contracts, schedules, attendance corrections, and leave management.
+3. **HR Payroll User** (`HR_PAYROLL_USER`): HR access plus payruns and payslips (salary rules read-only).
+4. **HR Payroll Manager** (`HR_PAYROLL_MANAGER`): Full HR and payroll configuration including salary structures and rules.
+5. **Admin** (`ADMIN`): Full access across all modules plus user and role administration.
+
+## Technology Stack
+- **Frontend**: React 18, Vite 5, React Router 6, Tailwind CSS, Framer Motion, TanStack Query, React Hook Form, Zod.
+- **Backend**: Node.js (ESM), Express 4, MongoDB, Mongoose 8, JWT, bcryptjs, PDFKit, Nodemailer.
+- **Testing**: Vitest, React Testing Library, Supertest.
+
+## Public Pages
+- [Landing Page](/)
+- [Login Portal](/login)
+
+## Notes
+- Authenticated workspace routes live under `/app/` and require JWT authentication.
+- Public API health check is available at `/api/health`.
