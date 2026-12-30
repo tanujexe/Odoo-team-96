@@ -421,7 +421,7 @@ export default function HeroPage() {
 
           {/* 3 Points Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            <div className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#B86B30]/40 transition group">
+            <div className="p-8 organic-card-a bg-[#FAF7F2] border border-[#E8DFD1] group">
               <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center font-bold text-xl mb-6 group-hover:scale-110 transition-transform">
                 01
               </div>
@@ -431,7 +431,7 @@ export default function HeroPage() {
               </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#B86B30]/40 transition group">
+            <div className="p-8 organic-card-b bg-[#FAF7F2] border border-[#E8DFD1] group">
               <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center font-bold text-xl mb-6 group-hover:scale-110 transition-transform">
                 02
               </div>
@@ -441,7 +441,7 @@ export default function HeroPage() {
               </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#B86B30]/40 transition group">
+            <div className="p-8 organic-card-c bg-[#FAF7F2] border border-[#E8DFD1] group">
               <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center font-bold text-xl mb-6 group-hover:scale-110 transition-transform">
                 03
               </div>
@@ -505,7 +505,7 @@ export default function HeroPage() {
           {/* 6 Feature Cards Grid with Professional SVG Icons */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Card 1 */}
-            <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+            <div className="p-8 organic-card-d bg-white border border-[#E8DFD1] shadow-sm flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -529,7 +529,7 @@ export default function HeroPage() {
             </div>
 
             {/* Card 2 */}
-            <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+            <div className="p-8 organic-card-a bg-white border border-[#E8DFD1] shadow-sm flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -553,7 +553,7 @@ export default function HeroPage() {
             </div>
 
             {/* Card 3 */}
-            <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+            <div className="p-8 organic-card-b bg-white border border-[#E8DFD1] shadow-sm flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -578,7 +578,7 @@ export default function HeroPage() {
             </div>
 
             {/* Card 4 */}
-            <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+            <div className="p-8 organic-card-c bg-white border border-[#E8DFD1] shadow-sm flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -603,7 +603,7 @@ export default function HeroPage() {
             </div>
 
             {/* Card 5 */}
-            <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+            <div className="p-8 organic-card-d bg-white border border-[#E8DFD1] shadow-sm flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -626,7 +626,7 @@ export default function HeroPage() {
             </div>
 
             {/* Card 6 */}
-            <div className="p-8 rounded-3xl bg-white border border-[#E8DFD1] shadow-sm hover:shadow-xl transition flex flex-col justify-between group">
+            <div className="p-8 organic-card-a bg-white border border-[#E8DFD1] shadow-sm flex flex-col justify-between group">
               <div>
                 <div className="w-12 h-12 rounded-2xl bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                   <svg className="w-6 h-6 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1111,23 +1111,23 @@ export default function HeroPage() {
 
               {/* 5 KPI Metric Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD1]">
+                <div className="p-5 organic-card-b bg-[#FAF7F2] border border-[#E8DFD1]">
                   <span className="text-[11px] font-semibold text-[#8C7E74] block mb-1">Total Net Paid</span>
                   <p className="text-lg font-extrabold text-[#1C1613]">₹ 64,40,000</p>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD1]">
+                <div className="p-5 organic-card-c bg-[#FAF7F2] border border-[#E8DFD1]">
                   <span className="text-[11px] font-semibold text-[#8C7E74] block mb-1">Payslips Generated</span>
                   <p className="text-lg font-extrabold text-[#1C1613]">124</p>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD1]">
+                <div className="p-5 organic-card-d bg-[#FAF7F2] border border-[#E8DFD1]">
                   <span className="text-[11px] font-semibold text-[#8C7E74] block mb-1">Average Salary</span>
                   <p className="text-lg font-extrabold text-[#1C1613]">₹ 58,500</p>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD1]">
+                <div className="p-5 organic-card-a bg-[#FAF7F2] border border-[#E8DFD1]">
                   <span className="text-[11px] font-semibold text-[#8C7E74] block mb-1">Approved Time Off</span>
                   <p className="text-lg font-extrabold text-[#1C1613]">86 Days</p>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD1] col-span-2 sm:col-span-1">
+                <div className="p-5 organic-card-b bg-[#FAF7F2] border border-[#E8DFD1] col-span-2 sm:col-span-1">
                   <span className="text-[11px] font-semibold text-[#8C7E74] block mb-1">Attendance Health</span>
                   <p className="text-lg font-extrabold text-emerald-600">94.8%</p>
                 </div>
@@ -1136,7 +1136,7 @@ export default function HeroPage() {
               {/* Charts & Alerts Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 {/* Department Salary Cost Bar Chart */}
-                <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-[#FAF7F2] border border-[#E8DFD1]">
+                <div className="lg:col-span-7 p-6 sm:p-8 organic-card-c bg-[#FAF7F2] border border-[#E8DFD1]">
                   <h4 className="font-bold text-sm text-[#1C1613] mb-6">Salary Cost by Department</h4>
                   <div className="space-y-4 text-xs">
                     <div>
@@ -1182,7 +1182,7 @@ export default function HeroPage() {
                 </div>
 
                 {/* Dashboard Alerts Feed with SVG Warning Icon */}
-                <div className="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-[#1C1613] text-white border border-white/10 flex flex-col justify-between">
+                <div className="lg:col-span-5 p-6 sm:p-8 organic-card-d bg-[#1C1613] text-white border border-white/10 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2.5 mb-4 text-amber-400">
                       <svg className="w-5 h-5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -826,87 +826,95 @@ export default function EmployeesFeature() {
       {isCreateModalOpen && (
         <Modal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} title="New Employee Account & Contract Setup" description="Provision employee credentials and generate initial running contract." maxWidth="max-w-2xl">
           <form onSubmit={handleCreateSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="First Name"
-                placeholder="e.g. house"
-                value={formData.firstName}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setFormData((prev) => ({
-                    ...prev,
-                    firstName: val,
-                    name: `${val} ${prev.lastName || ''}`.trim(),
-                  }));
-                }}
-                required
-              />
-              <Input
-                label="Last Name (Optional)"
-                placeholder="e.g. Vance"
-                value={formData.lastName}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setFormData((prev) => ({
-                    ...prev,
-                    lastName: val,
-                    name: `${prev.firstName || ''} ${val}`.trim(),
-                  }));
-                }}
-              />
-              <Input
-                label="Work Email"
-                type="email"
-                placeholder="employee@company.com"
-                value={formData.email}
-                onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                required
-              />
-              <Input
-                label="Initial Password"
-                type="password"
-                placeholder="••••••••"
-                value={formData.password}
-                onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
-                required
-              />
-            </div>
+            <div className="space-y-4 p-3.5 sm:p-4 bg-slate-50/70 border border-slate-200/80 rounded-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200/80 text-slate-800 font-bold text-xs uppercase tracking-wider">
+                <div className="flex items-center gap-2"><UserCheck className="w-4 h-4 text-slate-600" /><span>Section 1: Account &amp; Profile Details</span></div>
+                <span className="text-[10px] bg-slate-200/70 text-slate-700 px-2 py-0.5 rounded font-bold">Required</span>
+              </div>
 
-            <div className="space-y-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <Input
+                  label="First Name"
+                  placeholder="e.g. Alex"
+                  value={formData.firstName}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      firstName: val,
+                      name: `${val} ${prev.lastName || ''}`.trim(),
+                    }));
+                  }}
+                  required
+                />
+                <Input
+                  label="Last Name (Optional)"
+                  placeholder="e.g. Vance"
+                  value={formData.lastName}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      lastName: val,
+                      name: `${prev.firstName || ''} ${val}`.trim(),
+                    }));
+                  }}
+                />
+                <Input
+                  label="Work Email"
+                  type="email"
+                  placeholder="employee@company.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                  required
+                />
+                <Input
+                  label="Initial Password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+                  required
+                />
+              </div>
+
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">Employee ID / Code</label>
-                <div className="flex gap-2">
-                  <input type="text" value={formData.employeeCode} onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })} placeholder="e.g. EMP-005" className="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" required />
-                  <button type="button" onClick={() => setFormData((prev) => ({ ...prev, employeeCode: getNextEmployeeCode(employees) }))} title="Auto-generate sequential next ID" className="px-3 py-2 text-xs font-semibold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg transition-colors flex items-center gap-1.5 shrink-0"><Sparkles className="w-3.5 h-3.5 text-emerald-600" />Auto-Generate</button>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Employee ID / Code</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input type="text" value={formData.employeeCode} onChange={(e) => setFormData({ ...formData, employeeCode: e.target.value })} placeholder="e.g. EMP-005" className="flex-1 text-sm border border-slate-200 rounded-lg px-3 py-2 font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" required />
+                  <button type="button" onClick={() => setFormData((prev) => ({ ...prev, employeeCode: getNextEmployeeCode(employees) }))} title="Auto-generate sequential next ID" className="px-3.5 py-2 text-xs font-semibold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-lg transition-colors flex items-center justify-center gap-1.5 shrink-0"><Sparkles className="w-3.5 h-3.5 text-emerald-600" />Auto-Generate</button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Job Position (Optional)</label>
-                  <input type="text" placeholder="e.g. Software Engineer" value={formData.jobTitle} onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })} className="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Department (Optional)</label>
-                  <select value={formData.departmentId} onChange={(e) => { const d = mockDepartments.find((x) => x.id === e.target.value); setFormData({ ...formData, departmentId: e.target.value, department: d ? d.name : 'Engineering' }); }} className="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                    <option value="">-- Select Department --</option>
-                    {mockDepartments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                  </select>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <Input
+                  label="Job Position (Optional)"
+                  placeholder="e.g. Software Engineer"
+                  value={formData.jobTitle}
+                  onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
+                />
+                <Select
+                  label="Department (Optional)"
+                  value={formData.departmentId}
+                  onChange={(e) => { const d = mockDepartments.find((x) => x.id === e.target.value); setFormData({ ...formData, departmentId: e.target.value, department: d ? d.name : 'Engineering' }); }}
+                >
+                  <option value="">-- Select Department --</option>
+                  {mockDepartments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </Select>
               </div>
             </div>
 
-            <div className="space-y-3 p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl">
-              <div className="flex items-center justify-between pb-2 border-b border-emerald-200/80 text-emerald-900 font-bold text-xs uppercase tracking-wider">
+            <div className="space-y-3.5 p-3.5 sm:p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-200/80 text-emerald-900 font-bold text-xs uppercase tracking-wider">
                 <div className="flex items-center gap-2"><FileSignature className="w-4 h-4 text-emerald-700" /><span>Section 2: Employment Contract Setup</span></div>
                 <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-mono font-bold">Auto-Linked</span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Contract Reference / Code</label>
-                  <div className="flex gap-2">
-                    <input type="text" value={formData.contractCode} onChange={(e) => setFormData({ ...formData, contractCode: e.target.value })} placeholder="e.g. CON/2026/0043" className="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2 font-mono font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" required />
-                    <button type="button" onClick={() => setFormData((prev) => ({ ...prev, contractCode: getNextContractCode(contracts) }))} title="Auto-generate next unique contract code" className="px-3 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors flex items-center gap-1.5 shrink-0 shadow-sm"><Sparkles className="w-3.5 h-3.5" />Auto-Generate</button>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contract Reference / Code</label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input type="text" value={formData.contractCode} onChange={(e) => setFormData({ ...formData, contractCode: e.target.value })} placeholder="e.g. CON/2026/0043" className="flex-1 text-sm border border-slate-200 rounded-lg px-3 py-2 font-mono font-bold text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" required />
+                    <button type="button" onClick={() => setFormData((prev) => ({ ...prev, contractCode: getNextContractCode(contracts) }))} title="Auto-generate next unique contract code" className="px-3.5 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors flex items-center justify-center gap-1.5 shrink-0 shadow-sm"><Sparkles className="w-3.5 h-3.5" />Auto-Generate</button>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

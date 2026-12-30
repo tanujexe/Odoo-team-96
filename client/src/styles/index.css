@@ -257,13 +257,47 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
 .page-fade-in {
-  animation: pageFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: pageFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sculpted organic card shapes for landing page rhythm */
+.organic-card-a,
+.organic-card-b,
+.organic-card-c,
+.organic-card-d {
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+.organic-card-a {
+  border-radius: 36px 16px 32px 18px / 22px 30px 18px 34px;
+}
+.organic-card-b {
+  border-radius: 18px 38px 16px 34px / 32px 18px 34px 20px;
+}
+.organic-card-c {
+  border-radius: 30px 20px 38px 16px / 18px 34px 22px 32px;
+}
+.organic-card-d {
+  border-radius: 22px 34px 20px 36px / 30px 22px 34px 18px;
+}
+
+.organic-card-a:hover,
+.organic-card-b:hover,
+.organic-card-c:hover,
+.organic-card-d:hover {
+  transform: translateY(-6px);
+  border-radius: 26px;
+  border-color: rgba(184, 107, 48, 0.45);
+  box-shadow: 0 22px 44px -18px rgba(138, 75, 31, 0.22);
 }
 
 @media (prefers-reduced-motion: reduce) {
