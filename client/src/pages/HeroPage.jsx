@@ -1,6 +1,37 @@
 import React, { useState, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
 import CurvedLoop from '../components/CurvedLoop';
+
+// --- Curvy Organic Section Divider ---
+function SectionWave({ topColor = '#FAF7F2', bottomColor = '#FFFFFF', flip = false, strokeColor = '#E8DFD1', strokeOpacity = '0.9' }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative w-full overflow-hidden leading-none select-none -my-px"
+      style={{ backgroundColor: topColor }}
+    >
+      <svg
+        viewBox="0 0 1440 72"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        preserveAspectRatio="none"
+        className={`block w-full h-8 sm:h-12 md:h-16 ${flip ? 'scale-x-[-1]' : ''}`}
+      >
+        <path
+          d="M0 36C240 74 480 2 720 34C960 66 1200 10 1440 42V72H0V36Z"
+          fill={bottomColor}
+        />
+        <path
+          d="M0 36C240 74 480 2 720 34C960 66 1200 10 1440 42"
+          stroke={strokeColor}
+          strokeWidth="1.5"
+          strokeOpacity={strokeOpacity}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+    </div>
+  );
+}
 
 
 // --- Synchronized Animation Variants ---
@@ -40,66 +71,64 @@ export default function HeroPage() {
   const [simulatorStep, setSimulatorStep] = useState(2); // 0 to 4
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // --- Scroll Expand & Scroll-Driven Animation References ---
-  // 1. Hero Overview Cards Scroll Expand
-  const heroShowcaseRef = useRef(null);
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroShowcaseRef,
-    offset: ["start end", "center center"]
-  });
-  const heroCardScale = useTransform(heroScroll, [0, 1], [0.85, 1]);
-  const heroCardRotateX = useTransform(heroScroll, [0, 1], [12, 0]);
-  const heroCardOpacity = useTransform(heroScroll, [0, 0.8], [0.4, 1]);
+  const smoothSpring = { stiffness: 95, damping: 24, mass: 0.4 };
 
-  // 2. Problem Flow Scroll Expand
+  // --- Scroll Expand & Scroll-Driven Animation References (spring-smoothed) ---
+  // 1. Problem Flow Scroll Expand
   const problemRef = useRef(null);
-  const { scrollYProgress: problemScroll } = useScroll({
+  const { scrollYProgress: problemScrollRaw } = useScroll({
     target: problemRef,
     offset: ["start end", "center center"]
   });
-  const problemScale = useTransform(problemScroll, [0, 1], [0.9, 1]);
-  const problemOpacity = useTransform(problemScroll, [0, 1], [0.5, 1]);
+  const problemScroll = useSpring(problemScrollRaw, smoothSpring);
+  const problemScale = useTransform(problemScroll, [0, 1], [0.93, 1]);
+  const problemOpacity = useTransform(problemScroll, [0, 1], [0.55, 1]);
 
   // 3. Rule Pipeline Scroll Expand
   const pipelineRef = useRef(null);
-  const { scrollYProgress: pipelineScroll } = useScroll({
+  const { scrollYProgress: pipelineScrollRaw } = useScroll({
     target: pipelineRef,
     offset: ["start end", "center center"]
   });
-  const pipelineScale = useTransform(pipelineScroll, [0, 1], [0.9, 1]);
+  const pipelineScroll = useSpring(pipelineScrollRaw, smoothSpring);
+  const pipelineScale = useTransform(pipelineScroll, [0, 1], [0.93, 1]);
 
   // 4. Simulator Scroll Expand
   const simulatorRef = useRef(null);
-  const { scrollYProgress: simulatorScroll } = useScroll({
+  const { scrollYProgress: simulatorScrollRaw } = useScroll({
     target: simulatorRef,
     offset: ["start end", "center center"]
   });
-  const simulatorScale = useTransform(simulatorScroll, [0, 1], [0.92, 1]);
+  const simulatorScroll = useSpring(simulatorScrollRaw, smoothSpring);
+  const simulatorScale = useTransform(simulatorScroll, [0, 1], [0.94, 1]);
 
   // 5. Governance Card Scroll Expand
   const governanceRef = useRef(null);
-  const { scrollYProgress: governanceScroll } = useScroll({
+  const { scrollYProgress: governanceScrollRaw } = useScroll({
     target: governanceRef,
     offset: ["start end", "center center"]
   });
-  const governanceScale = useTransform(governanceScroll, [0, 1], [0.9, 1]);
+  const governanceScroll = useSpring(governanceScrollRaw, smoothSpring);
+  const governanceScale = useTransform(governanceScroll, [0, 1], [0.93, 1]);
 
   // 6. Dashboard Analytics Scroll Expand
   const dashboardRef = useRef(null);
-  const { scrollYProgress: dashboardScroll } = useScroll({
+  const { scrollYProgress: dashboardScrollRaw } = useScroll({
     target: dashboardRef,
     offset: ["start end", "center center"]
   });
-  const dashboardScale = useTransform(dashboardScroll, [0, 1], [0.92, 1]);
+  const dashboardScroll = useSpring(dashboardScrollRaw, smoothSpring);
+  const dashboardScale = useTransform(dashboardScroll, [0, 1], [0.94, 1]);
 
   // 7. Final CTA Scroll Expand (Zoom In with Black Curve)
   const finalCtaRef = useRef(null);
-  const { scrollYProgress: finalCtaScroll } = useScroll({
+  const { scrollYProgress: finalCtaScrollRaw } = useScroll({
     target: finalCtaRef,
     offset: ["start end", "center center"]
   });
-  const finalCtaScale = useTransform(finalCtaScroll, [0, 1], [0.75, 1]);
-  const finalCtaOpacity = useTransform(finalCtaScroll, [0, 0.8], [0.3, 1]);
+  const finalCtaScroll = useSpring(finalCtaScrollRaw, smoothSpring);
+  const finalCtaScale = useTransform(finalCtaScroll, [0, 1], [0.85, 1]);
+  const finalCtaOpacity = useTransform(finalCtaScroll, [0, 0.8], [0.4, 1]);
 
   const pillItems = ['Employees', 'Attendance', 'Time Off', 'Payroll', 'Payslips', 'Reports'];
 
@@ -112,7 +141,7 @@ export default function HeroPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3EFE9] text-[#1C1613] font-sans antialiased selection:bg-[#B86B30] selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F3EFE9] text-[#1C1613] font-sans antialiased selection:bg-[#B86B30] selection:text-white relative overflow-x-clip">
       
       {/* FLOATING PILL NAVIGATION */}
       <motion.div 
@@ -319,101 +348,14 @@ export default function HeroPage() {
             </motion.div>
 
           </motion.div>
-
-          {/* HERO VISUAL — Floating Overview Cards with Scroll Expand */}
-          <div ref={heroShowcaseRef} className="mt-16 max-w-5xl mx-auto perspective-1000">
-            <motion.div
-              style={{
-                scale: heroCardScale,
-                rotateX: heroCardRotateX,
-                opacity: heroCardOpacity
-              }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 sm:p-8 rounded-[3rem] bg-gradient-to-b from-white/90 to-[#F5EFE8]/90 border border-[#E8DFD1] shadow-2xl backdrop-blur-xl relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 w-72 h-72 bg-[#B86B30]/5 rounded-full blur-3xl pointer-events-none" />
-              
-              {/* Employee Overview Card */}
-              <div className="p-6 rounded-2xl bg-white border border-[#EADFD2] shadow-sm hover:shadow-md transition">
-                <div className="flex items-center justify-between mb-4 border-b border-[#F4EFEA] pb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#F3E5D4] text-[#8A4B1F] flex items-center justify-center font-bold text-sm">
-                      <svg className="w-5 h-5 text-[#8A4B1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-[#1C1613]">Employee Overview</h4>
-                      <p className="text-xs text-[#8C7E74]">Live HR Record</p>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    Active
-                  </span>
-                </div>
-                <div className="space-y-3 text-xs">
-                  <div className="flex justify-between py-1 border-b border-gray-50">
-                    <span className="text-[#8C7E74]">Employee:</span>
-                    <span className="font-semibold text-[#1C1613]">Alex Morgan</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-gray-50">
-                    <span className="text-[#8C7E74]">Department:</span>
-                    <span className="font-medium text-[#1C1613]">Engineering</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-gray-50">
-                    <span className="text-[#8C7E74]">Schedule:</span>
-                    <span className="font-medium text-[#1C1613]">Full Time (40h/wk)</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-gray-50">
-                    <span className="text-[#8C7E74]">Contract:</span>
-                    <span className="font-medium text-emerald-600">Active (Updated Sep 2025)</span>
-                  </div>
-                  <div className="flex justify-between py-1 pt-1">
-                    <span className="text-[#8C7E74]">Attendance:</span>
-                    <span className="font-bold text-[#B86B30]">21 / 22 days (95.4%)</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Payroll Overview Card */}
-              <div className="p-6 rounded-2xl bg-[#1C1613] text-white border border-white/10 shadow-lg relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#B86B30]/20 rounded-full blur-2xl pointer-events-none" />
-                <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
-                  <div>
-                    <h4 className="font-bold text-sm text-white">Payroll Overview</h4>
-                    <p className="text-xs text-white/60">Payrun: September 2026</p>
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#B86B30]/30 text-[#F3E5D4] border border-[#B86B30]/40">
-                    Ready to Pay
-                  </span>
-                </div>
-                <div className="space-y-3 text-xs">
-                  <div className="flex justify-between py-1 border-b border-white/5">
-                    <span className="text-white/60">Total Employees:</span>
-                    <span className="font-mono font-semibold text-white">124</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-white/5">
-                    <span className="text-white/60">Gross Salary:</span>
-                    <span className="font-mono font-semibold text-white">₹72,50,000</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-white/5">
-                    <span className="text-white/60">Deductions:</span>
-                    <span className="font-mono text-rose-400">− ₹8,10,000</span>
-                  </div>
-                  <div className="flex justify-between py-1 pt-1 text-sm">
-                    <span className="font-semibold text-white/90">Net Salary:</span>
-                    <span className="font-mono font-extrabold text-[#F3E5D4]">₹64,40,000</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
         </div>
       </section>
 
       {/* =========================================================================
           02 — THE PROBLEM / VALUE SECTION
           ========================================================================= */}
-      <section id="connected-system" className="py-20 md:py-32 bg-white border-y border-[#E8DFD1]/80">
+      <SectionWave topColor="#FAF7F2" bottomColor="#FFFFFF" />
+      <section id="connected-system" className="py-16 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-widest text-[#B86B30]">ONE CONNECTED SYSTEM</span>
@@ -501,7 +443,8 @@ export default function HeroPage() {
       {/* =========================================================================
           03 — CORE PLATFORM SECTION (Replaced Emojis with Professional SVG Icons)
           ========================================================================= */}
-      <section id="core-platform" className="py-20 md:py-32 bg-[#FAF7F2]">
+      <SectionWave topColor="#FFFFFF" bottomColor="#FAF7F2" flip />
+      <section id="core-platform" className="py-16 md:py-28 bg-[#FAF7F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-widest text-[#B86B30]">ENGINEERED FOR COMPLETE OPERATIONS</span>
@@ -666,7 +609,8 @@ export default function HeroPage() {
       {/* =========================================================================
           04 — PAYROLL ENGINE SECTION
           ========================================================================= */}
-      <section id="payroll-engine" className="py-20 md:py-32 bg-white border-y border-[#E8DFD1]/80">
+      <SectionWave topColor="#FAF7F2" bottomColor="#FFFFFF" />
+      <section id="payroll-engine" className="py-16 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-widest text-[#B86B30]">TRANSPARENT PAYROLL COMPUTATION</span>
@@ -742,7 +686,8 @@ export default function HeroPage() {
       {/* =========================================================================
           05 — ROLE-BASED EXPERIENCE SECTION (Replaced Emojis with SVG Icons)
           ========================================================================= */}
-      <section id="role-based" className="py-20 md:py-32 bg-[#FAF7F2]">
+      <SectionWave topColor="#FFFFFF" bottomColor="#FAF7F2" flip />
+      <section id="role-based" className="py-16 md:py-28 bg-[#FAF7F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-widest text-[#B86B30]">DESIGNED AROUND YOUR WORK</span>
@@ -860,7 +805,8 @@ export default function HeroPage() {
       {/* =========================================================================
           06 — PAYROLL WORKFLOW / SIMULATOR SECTION
           ========================================================================= */}
-      <section id="workflow" className="py-20 md:py-32 bg-white border-y border-[#E8DFD1]/80">
+      <SectionWave topColor="#FAF7F2" bottomColor="#FFFFFF" />
+      <section id="workflow" className="py-16 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-widest text-[#B86B30]">PAYROLL, WITHOUT THE GUESSWORK</span>
@@ -1011,7 +957,8 @@ export default function HeroPage() {
       {/* =========================================================================
           07 — GOVERNANCE / TRUST SECTION (Replaced Emojis with SVG Icons)
           ========================================================================= */}
-      <section id="governance" className="py-20 md:py-32 bg-[#FAF7F2]">
+      <SectionWave topColor="#FFFFFF" bottomColor="#FAF7F2" flip />
+      <section id="governance" className="py-16 md:py-28 bg-[#FAF7F2]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           {/* Curved Outer Container with Side-View Building Image & 3D Shadow */}
@@ -1104,7 +1051,8 @@ export default function HeroPage() {
       {/* =========================================================================
           08 — DASHBOARD SECTION
           ========================================================================= */}
-      <section id="dashboard" className="py-20 md:py-32 bg-white border-y border-[#E8DFD1]/80">
+      <SectionWave topColor="#FAF7F2" bottomColor="#FFFFFF" />
+      <section id="dashboard" className="py-16 md:py-28 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold uppercase tracking-widest text-[#B86B30]">LIVE WORKFORCE INTELLIGENCE</span>
@@ -1234,6 +1182,7 @@ export default function HeroPage() {
       {/* =========================================================================
           09 — FINAL CTA SECTION (+ FOOTER)
           ========================================================================= */}
+      <SectionWave topColor="#FFFFFF" bottomColor="#FAF7F2" flip />
       <section ref={finalCtaRef} className="py-12 sm:py-16 md:py-24 bg-[#FAF7F2] px-3 sm:px-6 lg:px-8 overflow-hidden">
         <motion.div 
           style={{ scale: finalCtaScale, opacity: finalCtaOpacity }}
@@ -1278,7 +1227,8 @@ export default function HeroPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#000000] text-white/70 py-8 md:py-12 border-t border-white/10 text-xs overflow-hidden relative">
+      <SectionWave topColor="#FAF7F2" bottomColor="#000000" strokeColor="#FF7A00" strokeOpacity="0.45" />
+      <footer className="bg-[#000000] text-white/70 py-8 md:py-12 text-xs overflow-hidden relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           
           {/* Scroll Revealed Animated Letter-Fall Logo Container */}
