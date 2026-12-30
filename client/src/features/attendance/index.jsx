@@ -19,7 +19,6 @@ import {
   Clock,
   LogIn,
   LogOut,
-  Plus,
   Search,
   Edit2,
   Save,
@@ -31,11 +30,12 @@ import {
   MoreHorizontal,
   Info,
 } from 'lucide-react';
-import { formatDate } from '../../lib/utils';
+import { cn, formatDate } from '../../lib/utils';
 
 export default function AttendanceFeature() {
   const queryClient = useQueryClient();
-  const { user, hasAccess } = useAuth();
+  const { user, role, hasAccess } = useAuth();
+  const isAdminRole = role === ROLES.ADMIN;
   const [searchParams] = useSearchParams();
   const queryEmpId = searchParams.get('employeeId');
 
@@ -186,6 +186,39 @@ export default function AttendanceFeature() {
     setIsNewModalOpen(false);
   };
 
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const [selectedLogIds, setSelectedLogIds] = useState([]);
+
+  const handleExportAttendanceCSV = () => {
+    if (!filteredLogs || filteredLogs.length === 0) return;
+    const targetLogs = selectedLogIds.length > 0 
+      ? filteredLogs.filter((log) => selectedLogIds.includes(log.id || log._id))
+      : filteredLogs;
+    if (targetLogs.length === 0) return;
+
+    const headers = ['Employee Name', 'Employee Code', 'Department', 'Date', 'Check In', 'Check Out', 'Worked Hours', 'Status'];
+    const rows = targetLogs.map((log) => {
+      const empName = log.employeeName || 'Employee';
+      const empCode = log.employeeCode || '';
+      const deptName = log.department || '';
+      const dateStr = log.date || '';
+      const checkInFmt = log.checkIn ? new Date(log.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
+      const checkOutFmt = log.checkOut ? new Date(log.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
+      const worked = Number(log.workedHours || 0).toFixed(2);
+      const st = (log.status || 'PRESENT').toUpperCase();
+      return `"${empName}","${empCode}","${deptName}","${dateStr}","${checkInFmt}","${checkOutFmt}","${worked}","${st}"`;
+    });
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `attendance_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const filteredLogs = logs.filter((log) => {
     if (!isHrOrAdmin) {
       const isSelf =
@@ -204,7 +237,8 @@ export default function AttendanceFeature() {
       log.employeeId === selectedFilterEmp ||
       log.employeeCode === selectedFilterEmp;
     const matchesToday = !isTodayFilterOnly || log.date === todayDateStr;
-    return matchesSearch && matchesEmp && matchesToday;
+    const matchesStatus = statusFilter === 'ALL' || (log.status || 'PRESENT').toUpperCase() === statusFilter;
+    return matchesSearch && matchesEmp && matchesToday && matchesStatus;
   });
 
   // Avatar colour palette (cycles through)
@@ -256,11 +290,6 @@ export default function AttendanceFeature() {
             <p className="text-xs text-slate-500 mt-0.5">Form view of one attendance record and daily punch telemetry</p>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
-              <Bell className="w-3.5 h-3.5 text-slate-500" /><span>Alerts</span>
-              <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#E0533C] text-white text-[10px] font-bold leading-none">2</span>
-            </button>
-            <button type="button" className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition-colors"><Settings className="w-4 h-4" /></button>
             {isHrOrAdmin && (
               <button type="button" onClick={() => handleEditClick(activeRecord)} className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#E0533C] hover:bg-[#cc4535] text-white text-xs font-bold transition-colors shadow-sm">
                 <Edit2 className="w-3.5 h-3.5" />Edit Record
@@ -271,23 +300,26 @@ export default function AttendanceFeature() {
         </div>
 
         {/* Self-service terminal (compact for form view) */}
-        <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500"><Clock className="w-4 h-4" /></div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Self-Service Terminal</span>
-              <span className="text-xs font-semibold text-slate-700">{user?.name || 'Employee Portal'} &bull; {isCheckedIn ? 'Currently checked in' : 'Not checked in today'}</span>
+        {!isAdminRole && (
+          <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500"><Clock className="w-4 h-4" /></div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Self-Service Terminal</span>
+                <span className="text-xs font-semibold text-slate-700">{user?.name || 'Employee Portal'} &bull; {isCheckedIn ? 'Currently checked in' : 'Not checked in today'}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" disabled={isCheckedIn} onClick={() => checkInMutation.mutate()} className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
+                <LogIn className="w-3.5 h-3.5" />Check In
+              </button>
+              <button type="button" disabled={!isCheckedIn} onClick={() => checkOutMutation.mutate()} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5">
+                <LogOut className="w-3.5 h-3.5" />Check Out
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" disabled={isCheckedIn} onClick={() => checkInMutation.mutate()} className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
-              <LogIn className="w-3.5 h-3.5" />Check In
-            </button>
-            <button type="button" disabled={!isCheckedIn} onClick={() => checkOutMutation.mutate()} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5">
-              <LogOut className="w-3.5 h-3.5" />Check Out
-            </button>
-          </div>
-        </div>
+        )}
+
 
         {/* Employee header */}
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -300,10 +332,6 @@ export default function AttendanceFeature() {
               </div>
               <p className="text-xs text-slate-400">{activeRecord?.jobPosition || activeRecord?.jobTitle || 'Payroll Specialist'} &bull; {activeRecord?.department || 'Finance Department'} &bull; {activeRecord?.employeeCode || 'EMP-4092'}</p>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 bg-white">View Schedule (40h/wk)</button>
-            <button type="button" className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 bg-white">Full Month Log</button>
           </div>
         </div>
 
@@ -334,23 +362,7 @@ export default function AttendanceFeature() {
           ))}
         </div>
 
-        {/* Notes */}
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900">Notes &amp; Exception Trace</h3>
-            <span className="text-xs font-mono text-slate-400">Biometric Gate ID: GATE-02</span>
-          </div>
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 leading-relaxed space-y-1">
-            <p>System-generated from check in/out or manually corrected by an authorized user.</p>
-            <p className="text-slate-400">Raw punch telemetry matched against shift template &ldquo;General Corporate 09:00 &ndash; 18:00&rdquo;. Automated lunch interval (60 min) deduction applied.</p>
-          </div>
-        </div>
 
-        {/* Useful note */}
-        <div className="flex items-start gap-3 p-4 bg-[#FDFAF5] border border-[#F0E6D3] rounded-xl text-xs text-slate-600">
-          <div className="w-5 h-5 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0 mt-0.5"><Info className="w-3 h-3 text-amber-700" /></div>
-          <p><strong className="font-semibold text-slate-800">Useful note:</strong> worked hours and overtime should be easy to read because they may later influence payroll or reporting.</p>
-        </div>
 
         {/* Correction modal */}
         {isDetailModalOpen && activeRecord && (
@@ -416,52 +428,40 @@ export default function AttendanceFeature() {
           <p className="text-xs text-slate-500 mt-0.5">List view of employee attendance records and punch exceptions</p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm">
-            <Bell className="w-3.5 h-3.5 text-slate-500" />
-            <span>Alerts</span>
-            <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#E0533C] text-white text-[10px] font-bold leading-none">2</span>
-          </button>
-          <button type="button" className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 transition-colors shadow-sm">
-            <Settings className="w-4 h-4" />
-          </button>
-          {isHrOrAdmin && (
-            <button type="button" onClick={() => setIsNewModalOpen(true)} className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#E0533C] hover:bg-[#cc4535] text-white text-xs font-bold transition-colors shadow-sm">
-              <Plus className="w-3.5 h-3.5" />+ Record Attendance
-            </button>
-          )}
-        </div>
       </div>
 
       {/* ── Self-Service Terminal (compact, for check-in/out) ── */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
-            <Clock className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Self-Service Terminal &bull; Check-In</span>
-            <span className="text-xs font-semibold text-slate-700">
-              {user?.name || 'Employee Portal'}
-              {todayUserLog?.checkIn ? ' • Clocked in at ' + new Date(todayUserLog.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-              <span className={'ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ' + (isCheckedIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200')}>
-                {isCheckedIn ? 'Checked In' : 'Checked Out'}
+      {!isAdminRole && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+              <Clock className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Self-Service Terminal &bull; Check-In</span>
+              <span className="text-xs font-semibold text-slate-700">
+                {user?.name || 'Employee Portal'}
+                {todayUserLog?.checkIn ? ' • Clocked in at ' + new Date(todayUserLog.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                <span className={'ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ' + (isCheckedIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200')}>
+                  {isCheckedIn ? 'Checked In' : 'Checked Out'}
+                </span>
               </span>
-            </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button type="button" disabled={isCheckedIn} onClick={() => checkInMutation.mutate()} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold transition-colors">
+              <LogIn className="w-3.5 h-3.5" />Check In
+            </button>
+            <button type="button" disabled={!isCheckedIn} onClick={() => checkOutMutation.mutate()} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-colors">
+              <LogOut className="w-3.5 h-3.5" />Check Out
+            </button>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button type="button" disabled={isCheckedIn} onClick={() => checkInMutation.mutate()} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white text-xs font-bold transition-colors">
-            <LogIn className="w-3.5 h-3.5" />Check In
-          </button>
-          <button type="button" disabled={!isCheckedIn} onClick={() => checkOutMutation.mutate()} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 text-xs font-bold transition-colors">
-            <LogOut className="w-3.5 h-3.5" />Check Out
-          </button>
-        </div>
-      </div>
+      )}
+
 
       {/* ── KPI Cards ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Present */}
         <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center justify-between">
           <div>
@@ -513,23 +513,7 @@ export default function AttendanceFeature() {
           </div>
         </div>
 
-        {/* Pending Checkout / Missing Punch */}
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-500 font-medium mb-1">Missing Punch</p>
-            <div className="flex items-center gap-2 mt-0.5">
-              <span className="text-2xl font-extrabold text-slate-900">
-                {logs.filter(l => l.checkIn && !l.checkOut).length}
-              </span>
-              {logs.filter(l => l.checkIn && !l.checkOut).length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-semibold">Needs action</span>
-              )}
-            </div>
-          </div>
-          <div className="w-9 h-9 rounded-full border-2 border-rose-200 bg-rose-50 flex items-center justify-center shrink-0">
-            <span className="text-rose-500 font-extrabold text-base">!</span>
-          </div>
-        </div>
+
       </div>
 
       {/* ── Toolbar ─────────────────────────────────────────────── */}
@@ -576,7 +560,7 @@ export default function AttendanceFeature() {
               aria-label="Filter attendance by employee"
               value={selectedFilterEmp}
               onChange={(e) => setSelectedFilterEmp(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none shadow-sm"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none shadow-sm cursor-pointer"
             >
               <option value="">Employees: All</option>
               {employees.map((emp) => (
@@ -584,11 +568,57 @@ export default function AttendanceFeature() {
               ))}
             </select>
           )}
-          <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition-colors">
-            <Filter className="w-3.5 h-3.5 text-slate-500" />Filter
-          </button>
-          <button type="button" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition-colors">
-            <Download className="w-3.5 h-3.5 text-slate-500" />Export CSV
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold shadow-sm transition-colors cursor-pointer ${
+                statusFilter !== 'ALL' ? 'bg-blue-50 text-blue-700 border-blue-300 font-bold' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <Filter className="w-3.5 h-3.5 text-slate-500" />
+              <span>Filter</span>
+              {statusFilter !== 'ALL' && <span className="w-2 h-2 rounded-full bg-blue-600" />}
+            </button>
+
+            {isFilterDropdownOpen && (
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-3 space-y-3">
+                <div>
+                  <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">Status Filter</label>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => { setStatusFilter(e.target.value); setIsFilterDropdownOpen(false); }}
+                    className="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg p-2 focus:outline-none cursor-pointer"
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value="PRESENT">Present</option>
+                    <option value="ABSENT">Absent / LOP</option>
+                    <option value="ON_DUTY">On Duty</option>
+                    <option value="LATE">Late</option>
+                    <option value="EXCEPTION">Exception</option>
+                  </select>
+                </div>
+                {statusFilter !== 'ALL' && (
+                  <button
+                    type="button"
+                    onClick={() => { setStatusFilter('ALL'); setIsFilterDropdownOpen(false); }}
+                    className="w-full text-center text-xs font-bold text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Reset Filter
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleExportAttendanceCSV}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-slate-500" />
+            <span>{selectedLogIds.length > 0 ? `Export CSV (${selectedLogIds.length} Selected)` : 'Export CSV'}</span>
           </button>
         </div>
       </div>
@@ -599,37 +629,69 @@ export default function AttendanceFeature() {
           <LoadingState message="Loading attendance records..." />
         ) : filteredLogs.length === 0 ? (
           <EmptyState title="No attendance entries found" description="Adjust your filters or use NEW button to create a record." />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-slate-500 text-[11px] font-semibold uppercase tracking-wide">
-                  <th className="py-3 px-4 w-10"><input type="checkbox" className="rounded border-slate-300 focus:ring-0" /></th>
-                  <th className="py-3 px-4">Employee</th>
-                  <th className="py-3 px-4">Check In</th>
-                  <th className="py-3 px-4">Check Out</th>
-                  <th className="py-3 px-4">Worked Hours</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {filteredLogs.slice((attPage - 1) * attPageSize, attPage * attPageSize).map((log, idx) => {
-                  const checkInFmt = log.checkIn ? new Date(log.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-                  const checkOutFmt = log.checkOut ? new Date(log.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-                  const initials = log.employeeName ? log.employeeName.split(' ').map((n) => n[0]).join('') : '?';
-                  const ac = avatarColor(log.employeeName, idx);
-                  const isAbsent = (log.status || '').toUpperCase() === 'ABSENT' || Number(log.workedHours) === 0;
+        ) : (() => {
+          const currentPageLogs = filteredLogs.slice((attPage - 1) * attPageSize, attPage * attPageSize);
+          const isAllCurrentSelected = currentPageLogs.length > 0 && currentPageLogs.every((l) => selectedLogIds.includes(l.id || l._id));
 
-                  return (
-                    <tr
-                      key={log.id}
-                      onClick={() => { setSelectedLog(log); setViewMode('form'); }}
-                      className="hover:bg-slate-50/70 cursor-pointer transition-colors"
-                    >
-                      <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
-                        <input type="checkbox" className="rounded border-slate-300 focus:ring-0" />
-                      </td>
+          const toggleSelectAllLogs = () => {
+            if (isAllCurrentSelected) {
+              const currentPageIds = new Set(currentPageLogs.map((l) => l.id || l._id));
+              setSelectedLogIds((prev) => prev.filter((id) => !currentPageIds.has(id)));
+            } else {
+              const currentPageIds = currentPageLogs.map((l) => l.id || l._id);
+              setSelectedLogIds((prev) => Array.from(new Set([...prev, ...currentPageIds])));
+            }
+          };
+
+          const toggleSelectLog = (id) => {
+            setSelectedLogIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+          };
+
+          return (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/80 text-slate-500 text-[11px] font-semibold uppercase tracking-wide">
+                    <th className="py-3 px-4 w-10">
+                      <input
+                        type="checkbox"
+                        checked={isAllCurrentSelected}
+                        onChange={toggleSelectAllLogs}
+                        className="rounded border-slate-300 focus:ring-0 cursor-pointer"
+                      />
+                    </th>
+                    <th className="py-3 px-4">Employee</th>
+                    <th className="py-3 px-4">Check In</th>
+                    <th className="py-3 px-4">Check Out</th>
+                    <th className="py-3 px-4">Worked Hours</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {currentPageLogs.map((log, idx) => {
+                    const logId = log.id || log._id || `log-${idx}`;
+                    const isSelected = selectedLogIds.includes(logId);
+                    const checkInFmt = log.checkIn ? new Date(log.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+                    const checkOutFmt = log.checkOut ? new Date(log.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+                    const initials = log.employeeName ? log.employeeName.split(' ').map((n) => n[0]).join('') : '?';
+                    const ac = avatarColor(log.employeeName, idx);
+                    const isAbsent = (log.status || '').toUpperCase() === 'ABSENT' || Number(log.workedHours) === 0;
+
+                    return (
+                      <tr
+                        key={logId}
+                        onClick={() => { setSelectedLog(log); setViewMode('form'); }}
+                        className={cn('hover:bg-slate-50/70 cursor-pointer transition-colors', isSelected && 'bg-slate-50/90')}
+                      >
+                        <td className="py-3.5 px-4" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleSelectLog(logId)}
+                            className="rounded border-slate-300 focus:ring-0 cursor-pointer"
+                          />
+                        </td>
 
                       {/* Employee */}
                       <td className="py-3.5 px-4">
@@ -688,9 +750,10 @@ export default function AttendanceFeature() {
               </tbody>
             </table>
           </div>
-        )}
+        );
+      })()}
 
-        {/* Pagination */}
+        {/* Dynamic Interactive Pagination */}
         <Pagination
           currentPage={attPage}
           totalRecords={filteredLogs.length}
@@ -703,13 +766,7 @@ export default function AttendanceFeature() {
         />
       </div>
 
-      {/* ── Useful Note ─────────────────────────────────────────── */}
-      <div className="flex items-start gap-3 p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600">
-        <div className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center shrink-0 mt-0.5">
-          <Info className="w-3 h-3 text-slate-500" />
-        </div>
-        <p><strong className="font-semibold text-slate-800">Useful note:</strong> list view should help users review raw check-in / check-out data and identify missing punches quickly before payroll lock.</p>
-      </div>
+
 
       {/* ── Detail / Correction Modal ────────────────────────────── */}
       {isDetailModalOpen && activeRecord && (
@@ -764,7 +821,7 @@ export default function AttendanceFeature() {
                 <option key={emp.id} value={emp.id}>{emp.name || ((emp.firstName || '') + ' ' + (emp.lastName || '')).trim()} ({emp.employeeCode || emp.id})</option>
               ))}
             </Select>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input label="Check In" type="datetime-local" value={newLogForm.checkIn} onChange={(e) => setNewLogForm({ ...newLogForm, checkIn: e.target.value })} required />
               <Input label="Check Out" type="datetime-local" value={newLogForm.checkOut} onChange={(e) => setNewLogForm({ ...newLogForm, checkOut: e.target.value })} />
             </div>

@@ -178,9 +178,7 @@ export async function fetchAttendance(params = {}) {
       }
     });
 
-    const serverIds = new Set(normalized.map((a) => a.id));
-    const extraMocks = mockAttendanceLogs.filter((m) => !serverIds.has(m.id)).map(normalizeAttendanceLog);
-    return [...normalized, ...extraMocks];
+    return normalized;
   } catch (err) {
     let filtered = mockAttendanceLogs.map(normalizeAttendanceLog);
     if (params.employeeId) {

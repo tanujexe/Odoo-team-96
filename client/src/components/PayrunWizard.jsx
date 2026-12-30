@@ -192,10 +192,10 @@ export function PayrunWizard({
     if (onComplete) {
       onComplete({
         name: generatedName,
-        salaryStructureId,
+        salaryStructureId: String(salaryStructureId),
         periodStart,
         periodEnd,
-        employeeIds: selectedEmployeeIds,
+        employeeIds: selectedEmployeeIds.map((id) => String(id)),
       });
     }
   };
@@ -244,7 +244,7 @@ export function PayrunWizard({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-700">Period</label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Input
                     type="date"
                     value={periodStart}
@@ -420,18 +420,6 @@ export function PayrunWizard({
         )}
       </Card>
 
-      {/* Participant Notes matching sketches */}
-      <div className="text-center">
-        {step === 1 ? (
-          <p className="text-xs text-slate-600 font-medium italic">
-            Participant note: this popup collects the payrun scope only. Continue should not create the Payrun yet.
-          </p>
-        ) : (
-          <p className="text-xs text-slate-600 font-medium italic">
-            Participant note: user selects one or more eligible employees, then clicks Create Payrun. The created Payrun should contain only the selected employees.
-          </p>
-        )}
-      </div>
     </div>
   );
 }

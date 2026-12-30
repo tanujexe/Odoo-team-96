@@ -34,9 +34,9 @@ export function Pagination({
   };
 
   return (
-    <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 bg-white">
+    <div className="p-3 sm:p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 bg-white">
       {/* Left side: Showing info & Limit selector */}
-      <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 flex-wrap">
         <span>
           Showing <strong className="font-bold text-slate-800">{startRecord}</strong> to{' '}
           <strong className="font-bold text-slate-800">{endRecord}</strong> of{' '}
@@ -44,7 +44,7 @@ export function Pagination({
         </span>
 
         {onPageSizeChange && (
-          <div className="flex items-center gap-1.5 ml-2 border-l border-slate-200 pl-3">
+          <div className="flex items-center gap-1.5 sm:ml-2 sm:border-l sm:border-slate-200 sm:pl-3">
             <span className="text-slate-400 font-medium">Limit:</span>
             <select
               aria-label="Select items per page"
@@ -63,7 +63,7 @@ export function Pagination({
       </div>
 
       {/* Right side: Interactive Pagination Controls matching user screenshot */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {/* Previous Button */}
         <button
           type="button"

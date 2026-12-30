@@ -18,7 +18,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '.
 import { ScheduleEditor } from '../schedules/ScheduleEditor';
 import { ContractFormView } from './ContractFormView';
 import { ContractFormViewModal } from './ContractFormViewModal';
-import { formatCurrency, formatDate } from '../../lib/utils';
+import { formatCurrency, formatDate, cn } from '../../lib/utils';
 import {
   Plus,
   Search,
@@ -259,6 +259,38 @@ export default function ContractsFeature() {
     setResolvedResult(res);
   };
 
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [selectedContractIds, setSelectedContractIds] = useState([]);
+
+  const handleExportContractsCSV = () => {
+    if (!filteredContractsList || filteredContractsList.length === 0) return;
+    const targetContracts = selectedContractIds.length > 0
+      ? filteredContractsList.filter((c) => selectedContractIds.includes(c.id || c._id))
+      : filteredContractsList;
+    if (targetContracts.length === 0) return;
+
+    const headers = ['Contract Code', 'Employee Name', 'Employee Code', 'Monthly Wage', 'Start Date', 'End Date', 'Status', 'Working Schedule'];
+    const rows = targetContracts.map((c) => {
+      const code = c.contractCode || (c.id ? `CON/2026/00${String(c.id).slice(-2)}` : 'CON/2026/0042');
+      const empName = (c.employeeName || 'Unassigned Employee').replace(/"/g, '""');
+      const empCode = c.employeeCode || '';
+      const wageVal = Number(c.wage || 85000);
+      const stDate = c.startDate ? formatDate(c.startDate) : '2026-01-01';
+      const endDate = c.endDate ? formatDate(c.endDate) : 'Indefinite';
+      const st = c.status || 'ACTIVE';
+      const sch = (c.workingSchedule || '40 Hours / Week').replace(/"/g, '""');
+      return `"${code}","${empName}","${empCode}","${wageVal}","${stDate}","${endDate}","${st}","${sch}"`;
+    });
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `contracts_registry_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header Row */}
@@ -283,22 +315,6 @@ export default function ContractsFeature() {
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span>Jan 2026 Cycle</span>
           </div>
-
-          <button
-            type="button"
-            className="px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs hover:bg-slate-50 cursor-pointer"
-          >
-            <Bell className="w-3.5 h-3.5 text-slate-500" />
-            <span>Alerts</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-[#E0533C] text-white text-[10px] font-bold">2</span>
-          </button>
-
-          <button
-            type="button"
-            className="p-2 rounded-full bg-white border border-slate-200/80 text-slate-600 shadow-2xs hover:bg-slate-50 cursor-pointer"
-          >
-            <Settings className="w-4 h-4" />
-          </button>
         </div>
       </div>
 
@@ -349,7 +365,7 @@ export default function ContractsFeature() {
                 className="px-4 py-2 rounded-full bg-[#E0533C] hover:bg-[#CD442E] text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
               >
                 <span className="font-extrabold text-sm">+</span>
-                <span>+ New Contract</span>
+                <span>New Contract</span>
               </button>
             </div>
 
@@ -391,8 +407,8 @@ export default function ContractsFeature() {
             </div>
           </div>
 
-          {/* Search, Filter & Export Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          {/* Search Row */}
+          <div className="flex items-center justify-between gap-3">
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
@@ -405,26 +421,78 @@ export default function ContractsFeature() {
               <span className="absolute right-3 top-2.5 text-[10px] font-mono text-slate-400 border border-slate-200 px-1 rounded">⌘K</span>
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-auto">
+            <div className="flex items-center gap-2 self-end sm:self-auto relative">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsFilterOpen(!isFilterOpen)}
+                  className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors ${
+                    contractStatusFilter !== 'ALL'
+                      ? 'bg-blue-50 text-blue-700 border-blue-300 font-bold'
+                      : 'bg-white text-slate-700 border-slate-200/80 hover:bg-slate-50'
+                  }`}
+                >
+                  <Filter className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Filter</span>
+                  {contractStatusFilter !== 'ALL' && <span className="w-2 h-2 rounded-full bg-blue-600" />}
+                </button>
+
+                {isFilterOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-3 space-y-3">
+                    <div>
+                      <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">Contract Status</label>
+                      <select
+                        value={contractStatusFilter}
+                        onChange={(e) => { setContractStatusFilter(e.target.value); setIsFilterOpen(false); }}
+                        className="w-full text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none cursor-pointer"
+                      >
+                        <option value="ALL">All Statuses</option>
+                        <option value="ACTIVE">Active / Running</option>
+                        <option value="EXPIRED">Expired / Prior</option>
+                      </select>
+                    </div>
+                    {contractStatusFilter !== 'ALL' && (
+                      <button
+                        type="button"
+                        onClick={() => { setContractStatusFilter('ALL'); setIsFilterOpen(false); }}
+                        className="w-full text-center text-xs font-bold text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        Reset Filter
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
-                className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 flex items-center gap-1.5 hover:bg-slate-50 shadow-2xs cursor-pointer"
-              >
-                <Filter className="w-3.5 h-3.5 text-slate-500" />
-                <span>Filter</span>
-              </button>
-              <button
-                type="button"
-                className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 flex items-center gap-1.5 hover:bg-slate-50 shadow-2xs cursor-pointer"
+                onClick={handleExportContractsCSV}
+                className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-semibold text-slate-700 flex items-center gap-1.5 hover:bg-slate-50 shadow-2xs cursor-pointer transition-colors"
               >
                 <Download className="w-3.5 h-3.5 text-slate-500" />
-                <span>Export CSV</span>
+                <span>{selectedContractIds.length > 0 ? `Export CSV (${selectedContractIds.length} Selected)` : 'Export CSV'}</span>
               </button>
             </div>
           </div>
 
+
           {/* Table or Form Subview */}
-          {contractSubView === 'list' ? (
+          {contractSubView === 'list' ? (() => {
+            const isAllCurrentSelected = paginatedContracts.length > 0 && paginatedContracts.every((c) => selectedContractIds.includes(c.id || c._id));
+            const toggleSelectAllContracts = () => {
+              if (isAllCurrentSelected) {
+                const currentIds = new Set(paginatedContracts.map((c) => c.id || c._id));
+                setSelectedContractIds((prev) => prev.filter((id) => !currentIds.has(id)));
+              } else {
+                const currentIds = paginatedContracts.map((c) => c.id || c._id);
+                setSelectedContractIds((prev) => Array.from(new Set([...prev, ...currentIds])));
+              }
+            };
+            const toggleSelectContract = (id) => {
+              setSelectedContractIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+            };
+
+            return (
             <div className="bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden">
               {isContractsLoading ? (
                 <LoadingState message="Loading contracts..." />
@@ -433,6 +501,14 @@ export default function ContractsFeature() {
                   <Table>
                     <TableHeader>
                       <TableRow>
+                        <TableHead className="w-10">
+                          <input
+                            type="checkbox"
+                            checked={isAllCurrentSelected}
+                            onChange={toggleSelectAllContracts}
+                            className="rounded border-slate-300 focus:ring-0 cursor-pointer"
+                          />
+                        </TableHead>
                         <TableHead>Contract Code</TableHead>
                         <TableHead>Employee</TableHead>
                         <TableHead>Wage / Salary</TableHead>
@@ -444,16 +520,26 @@ export default function ContractsFeature() {
                     </TableHeader>
                     <TableBody>
                       {paginatedContracts.map((cnt) => {
+                        const cntId = cnt.id || cnt._id;
+                        const isSelected = selectedContractIds.includes(cntId);
                         const code = cnt.contractCode || (cnt.id ? `CON/2026/00${String(cnt.id).slice(-2)}` : 'CON/2026/0042');
                         return (
                           <TableRow
-                            key={cnt.id || cnt._id}
+                            key={cntId}
                             onClick={() => {
                               setSelectedContract(cnt);
                               setContractSubView('form');
                             }}
-                            className="cursor-pointer hover:bg-emerald-50/50 transition-colors group"
+                            className={cn('cursor-pointer hover:bg-emerald-50/50 transition-colors group', isSelected && 'bg-emerald-50/70')}
                           >
+                            <TableCell onClick={(e) => e.stopPropagation()}>
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={() => toggleSelectContract(cntId)}
+                                className="rounded border-slate-300 focus:ring-0 cursor-pointer"
+                              />
+                            </TableCell>
                             <TableCell className="font-mono text-xs font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">
                               <span className="flex items-center gap-1.5">
                                 {code}
@@ -506,7 +592,8 @@ export default function ContractsFeature() {
                 </>
               )}
             </div>
-          ) : (
+          );
+        })() : (
             /* Form View of One Contract matching exact wireframe design */
             <ContractFormView
               contract={selectedContract || contractForm}
@@ -686,7 +773,7 @@ export default function ContractsFeature() {
               ) : (
                 <div className="p-4 space-y-3">
                   <p className="text-xs text-slate-600 font-medium">Weekly Shift Schedule Calendar View</p>
-                  <div className="grid grid-cols-7 gap-2 text-center text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-center text-xs">
                     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
                       <div key={day} className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                         <span className="font-bold text-emerald-700 block uppercase text-[10px]">{day}</span>
@@ -743,7 +830,7 @@ export default function ContractsFeature() {
                 <option value="emp-ambiguous-1">⚠️ Test Ambiguous Contract Employee</option>
               </Select>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   label="Period Start"
                   type="date"
@@ -864,7 +951,7 @@ export default function ContractsFeature() {
             })}
           </Select>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Base Wage (Monthly $)"
               type="number"
@@ -884,7 +971,7 @@ export default function ContractsFeature() {
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="Start Date"
               type="date"

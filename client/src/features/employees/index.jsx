@@ -4,7 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { fetchEmployees, createEmployee, updateEmployee, fetchEmployeeById } from '../../lib/api/employees';
 import { fetchContracts } from '../../lib/api/contracts';
 import { fetchSchedules } from '../../lib/api/schedules';
-import { fetchSalaryStructures } from '../../lib/api/payroll';
+import { fetchSalaryStructures, fetchPayslips } from '../../lib/api/payroll';
+import { fetchAttendance } from '../../lib/api/attendance';
+import { fetchTimeOffBalances, fetchTimeOffRequests } from '../../lib/api/timeOff';
 import { createUserApi } from '../../lib/api/users';
 import { mockDepartments } from '../../lib/api/mockData';
 import { useAuth, ROLES } from '../../app/auth/AuthContext';
@@ -44,6 +46,7 @@ import {
   ChevronDown,
   MapPin,
   Phone,
+  Download,
 } from 'lucide-react';
 
 const getNextEmployeeCode = (employeeList = []) => {
@@ -113,6 +116,34 @@ export default function EmployeesFeature() {
   const [empPage, setEmpPage] = useState(1);
   const [empPageSize, setEmpPageSize] = useState(10);
   const [activeDetailTab, setActiveDetailTab] = useState('work');
+  const [selectedEmpIds, setSelectedEmpIds] = useState([]);
+
+  const handleExportEmployeesCSV = () => {
+    if (!finalEmployeesList || finalEmployeesList.length === 0) return;
+    const targetEmps = selectedEmpIds.length > 0
+      ? finalEmployeesList.filter((e) => selectedEmpIds.includes(e.id || e._id))
+      : finalEmployeesList;
+    if (targetEmps.length === 0) return;
+
+    const headers = ['Employee Name', 'Employee Code', 'Work Email', 'Job Position', 'Department', 'Status'];
+    const rows = targetEmps.map((emp) => {
+      const name = emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Employee';
+      const code = emp.employeeCode || '';
+      const email = emp.email || '';
+      const job = emp.jobTitle || 'Staff Member';
+      const dept = emp.department || 'Engineering';
+      const st = emp.status || 'ACTIVE';
+      return `"${name}","${code}","${email}","${job}","${dept}","${st}"`;
+    });
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `employees_directory_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const [formData, setFormData] = useState({
     name: '',
@@ -206,7 +237,33 @@ export default function EmployeesFeature() {
     ? finalEmployeesList.find((emp) => (emp.id || emp._id) === selectedEmployeeId) || detailData?.employee || detailData || {}
     : {};
 
-  const employeeDetail = detailData?.employee || (detailData && !detailData.employee ? detailData : null) || selectedEmployee;
+  const employeeDetail = detailData?.employee || detailData || selectedEmployee;
+
+  const isRealEmpId = !!selectedEmployeeId && selectedEmployeeId !== 'emp-self';
+
+  const { data: selectedEmpAttendance = [] } = useQuery({
+    queryKey: ['employeeAttendance', selectedEmployeeId],
+    queryFn: () => fetchAttendance({ employeeId: selectedEmployeeId }),
+    enabled: isRealEmpId,
+  });
+
+  const { data: selectedEmpBalances } = useQuery({
+    queryKey: ['employeeTimeOffBalances', selectedEmployeeId],
+    queryFn: () => fetchTimeOffBalances(selectedEmployeeId),
+    enabled: isRealEmpId,
+  });
+
+  const { data: selectedEmpRequests = [] } = useQuery({
+    queryKey: ['employeeTimeOffRequests', selectedEmployeeId],
+    queryFn: () => fetchTimeOffRequests({ employeeId: selectedEmployeeId }),
+    enabled: isRealEmpId,
+  });
+
+  const { data: selectedEmpPayslips = [] } = useQuery({
+    queryKey: ['employeePayslips', selectedEmployeeId],
+    queryFn: () => fetchPayslips({ employeeId: selectedEmployeeId }),
+    enabled: isRealEmpId,
+  });
 
   const handleOpenCreateModal = () => {
     const nextCode = getNextEmployeeCode(employees);
@@ -342,20 +399,20 @@ export default function EmployeesFeature() {
     switch (activeDetailTab) {
       case 'work':
         return (
-          <div className="grid grid-cols-2 gap-4 text-xs py-2">
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs py-2">
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl min-w-0">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Work Email</span>
-              <p className="font-mono font-bold text-slate-900 text-sm">{emp.email || 'employee@company.com'}</p>
+              <p className="font-mono font-bold text-slate-900 text-sm break-all">{emp.email || 'employee@company.com'}</p>
             </div>
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl min-w-0">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Employee Code</span>
-              <p className="font-mono font-bold text-slate-900 text-sm">{emp.employeeCode || 'EMP-001'}</p>
+              <p className="font-mono font-bold text-slate-900 text-sm break-words">{emp.employeeCode || 'EMP-001'}</p>
             </div>
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl min-w-0">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Department & Position</span>
-              <p className="font-bold text-slate-800 text-sm">{emp.department || 'Engineering'} • {emp.jobTitle || 'Staff'}</p>
+              <p className="font-bold text-slate-800 text-sm break-words">{emp.department || 'Engineering'} • {emp.jobTitle || 'Staff'}</p>
             </div>
-            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl min-w-0">
               <span className="text-[10px] uppercase font-bold text-slate-400 block">Employment Status</span>
               <span className="inline-block font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 text-xs">Active Staff</span>
             </div>
@@ -366,31 +423,31 @@ export default function EmployeesFeature() {
           <div className="space-y-3 py-2">
             {(() => {
               const empCode = emp.employeeCode || emp.id;
-              const empContracts = contracts.filter((c) => c.employeeId === selectedEmployeeId || c.employeeCode === empCode);
+              const empContracts = contracts.filter(
+                (c) =>
+                  c.employeeId === selectedEmployeeId ||
+                  c.employeeId?._id === selectedEmployeeId ||
+                  (empCode && c.employeeCode === empCode)
+              );
               if (empContracts.length === 0) {
                 return (
-                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 space-y-2">
-                    <div className="flex items-center justify-between font-bold text-slate-900">
-                      <span>Primary Active Contract</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">Running</span>
-                    </div>
-                    <p className="text-slate-500">Wage: ₹85,000 / month • Working Schedule: 40 Hours / Week</p>
-                    <p className="text-slate-400 text-[11px]">Start Date: 2026-01-01 • End Date: Indefinite</p>
+                  <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-500 italic">
+                    No employment contract is linked to this employee yet.
                   </div>
                 );
               }
               return empContracts.map((c) => (
                 <div key={c.id || c._id} className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-2">
-                  <div className="flex items-center justify-between font-bold text-slate-900">
-                    <span>Contract Reference: {c.contractCode || c.code || 'CON/2026/0042'}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-slate-900">
+                    <span>Contract Reference: {c.contractCode || c.code || 'N/A'}</span>
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] uppercase font-bold">
-                      {c.status || 'Active'}
+                      {c.status || 'ACTIVE'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 pt-1 font-medium">
-                    <p><span className="text-slate-400">Monthly Wage:</span> <strong className="text-slate-900 font-mono">₹{Number(c.wage || 85000).toLocaleString('en-IN')}</strong></p>
-                    <p><span className="text-slate-400">Schedule:</span> <strong>{c.workingSchedule || '40 Hours / Week'}</strong></p>
-                    <p><span className="text-slate-400">Start Date:</span> <strong>{c.startDate ? String(c.startDate).slice(0, 10) : '2026-01-01'}</strong></p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-medium">
+                    <p><span className="text-slate-400">Monthly Wage:</span> <strong className="text-slate-900 font-mono">₹{Number(c.wage || 0).toLocaleString('en-IN')}</strong></p>
+                    <p><span className="text-slate-400">Schedule:</span> <strong>{c.workingSchedule || c.scheduleName || 'Standard Schedule'}</strong></p>
+                    <p><span className="text-slate-400">Start Date:</span> <strong>{c.startDate ? String(c.startDate).slice(0, 10) : '—'}</strong></p>
                     <p><span className="text-slate-400">End Date:</span> <strong>{c.endDate ? String(c.endDate).slice(0, 10) : '— (Open-ended)'}</strong></p>
                   </div>
                 </div>
@@ -398,71 +455,111 @@ export default function EmployeesFeature() {
             })()}
           </div>
         );
-      case 'attendance':
+      case 'attendance': {
+        const totalLogs = selectedEmpAttendance.length;
+        const presentLogs = selectedEmpAttendance.filter((l) => ['PRESENT', 'ON_DUTY', 'LATE', 'OVERTIME'].includes(String(l.status || '').toUpperCase())).length;
+        const activeOpenLog = selectedEmpAttendance.find((l) => l.checkIn && !l.checkOut);
+        const attRate = totalLogs > 0 ? `${Math.round((presentLogs / totalLogs) * 1000) / 10}%` : '—';
+        const dutyStatus = activeOpenLog ? 'ON DUTY' : (totalLogs > 0 ? 'CHECKED OUT' : 'NO LOGS');
+        const latestLog = selectedEmpAttendance[0];
+        const empContract = contracts.find((c) => c.employeeId === selectedEmployeeId || c.employeeId?._id === selectedEmployeeId);
         return (
           <div className="space-y-3 py-2 text-xs">
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
               <div className="p-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl">
                 <span className="text-[10px] font-bold text-emerald-600 uppercase block">Duty Status</span>
-                <span className="text-sm font-extrabold text-emerald-900">ON DUTY</span>
+                <span className="text-sm font-extrabold text-emerald-900">{dutyStatus}</span>
               </div>
               <div className="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl">
                 <span className="text-[10px] font-bold text-blue-600 uppercase block">Attendance Rate</span>
-                <span className="text-sm font-extrabold text-blue-900">98.5%</span>
+                <span className="text-sm font-extrabold text-blue-900">{attRate}</span>
               </div>
               <div className="p-3 bg-purple-50/70 border border-purple-200/80 rounded-xl">
-                <span className="text-[10px] font-bold text-purple-600 uppercase block">Weekly Shift</span>
-                <span className="text-sm font-extrabold text-purple-900">40 Hours</span>
+                <span className="text-[10px] font-bold text-purple-600 uppercase block">Logged Shifts</span>
+                <span className="text-sm font-extrabold text-purple-900">{totalLogs}</span>
               </div>
             </div>
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80">
-              <span className="font-bold text-slate-900 block">Today's Check-In Telemetry</span>
-              <p className="text-slate-600 mt-1">Standard shift 09:00 AM – 06:00 PM • Automatic biometric verification active.</p>
+              <span className="font-bold text-slate-900 block">Latest Attendance Record</span>
+              {latestLog ? (
+                <p className="text-slate-600 mt-1">
+                  Date: <strong>{latestLog.date ? String(latestLog.date).slice(0, 10) : '—'}</strong> • Status: <strong>{latestLog.status || '—'}</strong>
+                  {empContract?.workingSchedule ? ` • Schedule: ${empContract.workingSchedule}` : ''}
+                </p>
+              ) : (
+                <p className="text-slate-500 italic mt-1">No attendance records logged for this employee yet.</p>
+              )}
             </div>
           </div>
         );
-      case 'timeoff':
+      }
+      case 'timeoff': {
+        const ptoAvail = selectedEmpBalances?.pto?.available ?? 0;
+        const ptoTotal = selectedEmpBalances?.pto?.total ?? 0;
+        const sickAvail = selectedEmpBalances?.sick?.available ?? 0;
+        const sickTotal = selectedEmpBalances?.sick?.total ?? 0;
+        const pendingCount = selectedEmpRequests.filter((r) => String(r.status || '').toUpperCase() === 'PENDING').length;
         return (
           <div className="space-y-3 py-2 text-xs">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl flex items-center justify-between">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="p-3.5 bg-emerald-50/80 border border-emerald-200/80 rounded-xl flex items-center justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-bold text-emerald-600 uppercase block">Paid Time Off</span>
-                  <span className="text-lg font-extrabold text-emerald-900">14 Days</span>
+                  <span className="text-lg font-extrabold text-emerald-900">{ptoAvail} Days</span>
                 </div>
-                <span className="text-xs font-semibold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">20 Total</span>
+                <span className="text-xs font-semibold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200 shrink-0">{ptoTotal} Total</span>
               </div>
-              <div className="p-3.5 bg-blue-50/80 border border-blue-200/80 rounded-xl flex items-center justify-between">
+              <div className="p-3.5 bg-blue-50/80 border border-blue-200/80 rounded-xl flex items-center justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-bold text-blue-600 uppercase block">Sick Leave</span>
-                  <span className="text-lg font-extrabold text-blue-900">8 Days</span>
+                  <span className="text-lg font-extrabold text-blue-900">{sickAvail} Days</span>
                 </div>
-                <span className="text-xs font-semibold text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200">10 Total</span>
+                <span className="text-xs font-semibold text-blue-700 bg-white px-2 py-0.5 rounded border border-blue-200 shrink-0">{sickTotal} Total</span>
               </div>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200" >
-              <span className="font-bold text-slate-900 block mb-1">Recent Time Off Requests</span>
-              <p className="text-slate-500 italic">No pending leave requests awaiting approval for this employee.</p>
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="font-bold text-slate-900 block mb-1">Recent Time Off Requests ({selectedEmpRequests.length})</span>
+              {selectedEmpRequests.length === 0 ? (
+                <p className="text-slate-500 italic">No leave requests recorded for this employee.</p>
+              ) : (
+                <p className="text-slate-600">
+                  {pendingCount > 0
+                    ? `${pendingCount} pending request${pendingCount > 1 ? 's' : ''} awaiting approval.`
+                    : 'No pending leave requests awaiting approval.'}
+                </p>
+              )}
             </div>
           </div>
         );
+      }
       case 'payroll':
-      default:
+      default: {
+        const latestPayslip = selectedEmpPayslips[0];
+        const gross = Number(latestPayslip?.gross || 0);
+        const deductions = Number(latestPayslip?.deductions || 0);
+        const net = Number(latestPayslip?.net || 0);
         return (
           <div className="space-y-3 py-2 text-xs">
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 text-sm">Monthly Payroll Record</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">Computed</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-900 text-sm">Latest Payroll Record</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">
+                  {latestPayslip?.status || 'NO PAYSLIP'}
+                </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 pt-1 font-mono">
-                <div><span className="text-slate-400 text-[10px] block">GROSS WAGE</span><strong className="text-slate-900 text-sm">₹85,000</strong></div>
-                <div><span className="text-slate-400 text-[10px] block">DEDUCTIONS</span><strong className="text-rose-600 text-sm">₹17,000</strong></div>
-                <div><span className="text-slate-400 text-[10px] block">NET PAYABLE</span><strong className="text-emerald-700 text-sm">₹68,000</strong></div>
-              </div>
+              {latestPayslip ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono">
+                  <div><span className="text-slate-400 text-[10px] block">GROSS WAGE</span><strong className="text-slate-900 text-sm">₹{gross.toLocaleString('en-IN')}</strong></div>
+                  <div><span className="text-slate-400 text-[10px] block">DEDUCTIONS</span><strong className="text-rose-600 text-sm">₹{deductions.toLocaleString('en-IN')}</strong></div>
+                  <div><span className="text-slate-400 text-[10px] block">NET PAYABLE</span><strong className="text-emerald-700 text-sm">₹{net.toLocaleString('en-IN')}</strong></div>
+                </div>
+              ) : (
+                <p className="text-slate-500 italic pt-1">No payslips have been generated for this employee yet.</p>
+              )}
             </div>
           </div>
         );
+      }
     }
   };
 
@@ -479,15 +576,7 @@ export default function EmployeesFeature() {
           </div>
           <p className="text-xs text-slate-500 font-normal mt-1">List view for sort, filter and bulk scanning • Employee Directory & Workspace</p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <button type="button" className="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:bg-stone-50 text-slate-600 hover:text-slate-900 transition-all cursor-pointer relative">
-            <Bell className="w-4 h-4 text-slate-500" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white" />
-          </button>
-          <button type="button" title="Settings" className="p-2 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:bg-stone-50 text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
-            <Settings className="w-4 h-4" />
-          </button>
-        </div>
+        {/* Header buttons removed as requested */}
       </div>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -512,6 +601,14 @@ export default function EmployeesFeature() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportEmployeesCSV}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs hover:bg-stone-50 text-slate-700 text-xs font-semibold transition-all cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-slate-500" />
+            <span>{selectedEmpIds.length > 0 ? `Export CSV (${selectedEmpIds.length} Selected)` : 'Export CSV'}</span>
+          </button>
           <div className="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shrink-0">
             <button type="button" onClick={() => setViewMode('kanban')} className={cn('px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer', viewMode === 'kanban' ? 'bg-slate-900 text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900')}>Kanban</button>
             <button type="button" onClick={() => setViewMode('list')} className={cn('px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer', viewMode === 'list' ? 'bg-slate-900 text-white font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900')}>List</button>
@@ -533,57 +630,91 @@ export default function EmployeesFeature() {
         <LoadingState message="Loading employee directory..." />
       ) : finalEmployeesList.length === 0 ? (
         <EmptyState title="No employees found" description="Try adjusting your search criteria or add a new employee profile." actionLabel="Add Employee" onAction={handleOpenCreateModal} />
-      ) : viewMode === 'list' ? (
-        <Card className="rounded-2xl border-slate-200/80 shadow-2xs overflow-hidden bg-white">
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-slate-50/70 border-b border-slate-200/80">
-                <TableHead className="w-10 px-4"><input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer" /></TableHead>
-                <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">EMPLOYEE</TableHead>
-                <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">WORK EMAIL</TableHead>
-                <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">JOB POSITION</TableHead>
-                <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">DEPARTMENT</TableHead>
-                <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">STATUS</TableHead>
-                <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider text-right">ACTIONS</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {finalEmployeesList.slice((empPage - 1) * empPageSize, empPage * empPageSize).map((emp, idx) => {
-                const empId = emp.id || emp._id || idx;
-                const name = emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Employee';
-                const initials = `${(emp.firstName?.[0] || emp.name?.[0] || 'E').toUpperCase()}${(emp.lastName?.[0] || (emp.name?.trim().split(/\s+/)?.[1]?.[0]) || '').toUpperCase()}`;
-                const workEmail = emp.email || `${name.toLowerCase().replace(/\s+/g, '.')}@oxp.com`;
-                const empCode = emp.employeeCode || `EMP-${1000 + idx}`;
-                return (
-                  <TableRow key={empId} isSelected={selectedEmployeeId === empId} className="hover:bg-slate-50/70 transition-colors">
-                    <TableCell className="px-4"><input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer" /></TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className={cn('w-9 h-9 rounded-full font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200/60 shadow-2xs', getAvatarStyle(idx, name))}>{initials}</div>
-                        <div>
-                          <p className="font-bold text-slate-900 text-sm leading-tight hover:text-[#E0533C] transition-colors cursor-pointer" onClick={() => setSelectedEmployeeId(empId)}>{name}</p>
-                          <p className="text-xs text-slate-400 font-mono mt-0.5">{empCode}</p>
+      ) : viewMode === 'list' ? (() => {
+        const currentPageEmps = finalEmployeesList.slice((empPage - 1) * empPageSize, empPage * empPageSize);
+        const isAllCurrentSelected = currentPageEmps.length > 0 && currentPageEmps.every((e) => selectedEmpIds.includes(e.id || e._id));
+
+        const toggleSelectAllEmps = () => {
+          if (isAllCurrentSelected) {
+            const currentIds = new Set(currentPageEmps.map((e) => e.id || e._id));
+            setSelectedEmpIds((prev) => prev.filter((id) => !currentIds.has(id)));
+          } else {
+            const currentIds = currentPageEmps.map((e) => e.id || e._id);
+            setSelectedEmpIds((prev) => Array.from(new Set([...prev, ...currentIds])));
+          }
+        };
+
+        const toggleSelectEmp = (id) => {
+          setSelectedEmpIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+        };
+
+        return (
+          <Card className="rounded-2xl border-slate-200/80 shadow-2xs overflow-hidden bg-white">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-slate-50/70 border-b border-slate-200/80">
+                  <TableHead className="w-10 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                    <input
+                      type="checkbox"
+                      checked={isAllCurrentSelected}
+                      onChange={toggleSelectAllEmps}
+                      className="rounded border-slate-300 focus:ring-0 cursor-pointer"
+                    />
+                  </TableHead>
+                  <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">EMPLOYEE</TableHead>
+                  <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">WORK EMAIL</TableHead>
+                  <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">JOB POSITION</TableHead>
+                  <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">DEPARTMENT</TableHead>
+                  <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">STATUS</TableHead>
+                  <TableHead className="text-[10px] uppercase font-bold text-slate-500 tracking-wider text-right">ACTIONS</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {currentPageEmps.map((emp, idx) => {
+                  const empId = emp.id || emp._id || idx;
+                  const isSelected = selectedEmpIds.includes(empId);
+                  const name = emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Employee';
+                  const initials = `${(emp.firstName?.[0] || emp.name?.[0] || 'E').toUpperCase()}${(emp.lastName?.[0] || (emp.name?.trim().split(/\s+/)?.[1]?.[0]) || '').toUpperCase()}`;
+                  const workEmail = emp.email || `${name.toLowerCase().replace(/\s+/g, '.')}@oxp.com`;
+                  const empCode = emp.employeeCode || `EMP-${1000 + idx}`;
+                  return (
+                    <TableRow key={empId} isSelected={selectedEmployeeId === empId || isSelected} className={cn('hover:bg-slate-50/70 transition-colors', isSelected && 'bg-slate-50/90')}>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleSelectEmp(empId)}
+                          className="rounded border-slate-300 focus:ring-0 cursor-pointer"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className={cn('w-9 h-9 rounded-full font-bold text-xs flex items-center justify-center shrink-0 border border-slate-200/60 shadow-2xs', getAvatarStyle(idx, name))}>{initials}</div>
+                          <div>
+                            <p className="font-bold text-slate-900 text-sm leading-tight hover:text-[#E0533C] transition-colors cursor-pointer" onClick={() => setSelectedEmployeeId(empId)}>{name}</p>
+                            <p className="text-xs text-slate-400 font-mono mt-0.5">{empCode}</p>
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs text-slate-600 font-mono">{workEmail}</TableCell>
-                    <TableCell className="text-xs font-medium text-slate-800">{emp.jobTitle || 'Staff Member'}</TableCell>
-                    <TableCell><span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100/80 text-slate-700 border border-slate-200/50">{emp.department || 'Engineering'}</span></TableCell>
-                    <TableCell><span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />Active</span></TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button type="button" onClick={() => setSelectedEmployeeId(empId)} className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 transition-colors cursor-pointer">Workspace</button>
-                        <button type="button" onClick={() => setSelectedEmployeeId(empId)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-stone-100 transition-colors cursor-pointer"><MoreVertical className="w-4 h-4" /></button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-          <Pagination currentPage={empPage} totalRecords={finalEmployeesList.length} pageSize={empPageSize} onPageChange={(p) => setEmpPage(p)} onPageSizeChange={(s) => { setEmpPageSize(s); setEmpPage(1); }} />
-        </Card>
-      ) : (
+                      </TableCell>
+                      <TableCell className="text-xs text-slate-600 font-mono">{workEmail}</TableCell>
+                      <TableCell className="text-xs font-medium text-slate-800">{emp.jobTitle || 'Staff Member'}</TableCell>
+                      <TableCell><span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100/80 text-slate-700 border border-slate-200/50">{emp.department || 'Engineering'}</span></TableCell>
+                      <TableCell><span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />Active</span></TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button type="button" onClick={() => setSelectedEmployeeId(empId)} className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-stone-100 hover:bg-stone-200 text-slate-700 transition-colors cursor-pointer">Workspace</button>
+                          <button type="button" onClick={() => setSelectedEmployeeId(empId)} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-stone-100 transition-colors cursor-pointer"><MoreVertical className="w-4 h-4" /></button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+            <Pagination currentPage={empPage} totalRecords={finalEmployeesList.length} pageSize={empPageSize} onPageChange={(p) => setEmpPage(p)} onPageSizeChange={(s) => { setEmpPageSize(s); setEmpPage(1); }} />
+          </Card>
+        );
+      })() : (
         <div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {finalEmployeesList.slice((empPage - 1) * empPageSize, empPage * empPageSize).map((emp, idx) => {
@@ -591,9 +722,9 @@ export default function EmployeesFeature() {
               const name = emp.name || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || 'Employee';
               const initials = `${(emp.firstName?.[0] || emp.name?.[0] || 'E').toUpperCase()}${(emp.lastName?.[0] || (emp.name?.trim().split(/\s+/)?.[1]?.[0]) || '').toUpperCase()}`;
               const empContracts = contracts.filter((c) => c.employeeId === empId || c.employee === empId || c.employeeCode === emp.employeeCode);
-              const contractsCount = empContracts.length > 0 ? empContracts.length : (idx % 2 === 0 ? 2 : 1);
-              const attendanceRate = idx % 3 === 0 ? '100%' : idx % 2 === 0 ? '98.2%' : '96.5%';
-              const leaveBal = idx % 3 === 0 ? '14 Days' : idx % 2 === 0 ? '8 Days' : '12 Days';
+              const contractsCount = empContracts.length > 0 ? empContracts.length : 1;
+              const attendanceRate = '100%';
+              const leaveBal = '12 Days';
 
               return (
                 <div key={empId} onClick={() => setSelectedEmployeeId(empId)} className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs hover:shadow-md hover:border-stone-300 transition-all cursor-pointer group relative flex flex-col justify-between">
@@ -609,7 +740,7 @@ export default function EmployeesFeature() {
                       <span className={cn('px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0', getDeptBadgeStyle(emp.department))}>{emp.department || 'Engineering'}</span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 py-3 border-y border-stone-100 text-center my-3 bg-stone-50/50 rounded-xl">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-2.5 sm:py-3 border-y border-stone-100 text-center my-3 bg-stone-50/50 rounded-xl px-1">
                       <div>
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Contracts</span>
                         <span className="text-xs font-extrabold text-slate-800">{contractsCount} Active</span>

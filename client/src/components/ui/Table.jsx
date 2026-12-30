@@ -45,7 +45,7 @@ export function TableRow({ className, isSelected, children, ...props }) {
 
 export function TableHead({ className, children, ...props }) {
   return (
-    <th className={cn('px-4 py-3.5 whitespace-nowrap', className)} {...props}>
+    <th className={cn('px-3 py-3 whitespace-nowrap text-left', className)} {...props}>
       {children}
     </th>
   );
@@ -53,7 +53,7 @@ export function TableHead({ className, children, ...props }) {
 
 export function TableCell({ className, children, ...props }) {
   return (
-    <td className={cn('px-4 py-3.5 whitespace-nowrap', className)} {...props}>
+    <td className={cn('px-3 py-3 align-middle', className)} {...props}>
       {children}
     </td>
   );
@@ -64,7 +64,7 @@ export function TablePagination({ currentPage = 1, totalPages = 1, onPageChange,
   const to = Math.min(currentPage * pageSize, totalItems || 0);
 
   return (
-    <div className="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+    <div className="px-3 sm:px-4 py-3 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-slate-600">
       <div>
         Showing <span className="font-semibold text-slate-900">{from}</span> to{' '}
         <span className="font-semibold text-slate-900">{to}</span> of{' '}
