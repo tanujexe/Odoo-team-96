@@ -231,7 +231,7 @@ export default function HeroPage() {
             {/* Mobile/Tablet warm rounded backdrop behind character */}
             <div
               aria-hidden="true"
-              className="lg:hidden absolute inset-x-2 sm:inset-x-6 top-44 sm:top-40 bottom-36 sm:bottom-28 rounded-[2.5rem] bg-gradient-to-br from-[#FAF3EA] via-[#F1C99B] to-[#C97836] opacity-95 -z-0"
+              className="lg:hidden absolute inset-x-2 sm:inset-x-8 top-[230px] sm:top-[250px] bottom-[185px] sm:bottom-[170px] rounded-[2rem] sm:rounded-[2.5rem] bg-gradient-to-br from-[#FAF3EA] via-[#F1C99B] to-[#C97836] opacity-95 -z-0"
             />
 
             {/* LEFT COLUMN — Calligraphic Brand Headline & Primary CTA */}
@@ -250,18 +250,18 @@ export default function HeroPage() {
 
               <motion.h1
                 variants={fadeUp}
-                className="flex items-baseline justify-center lg:justify-start leading-none text-white mb-4 select-none whitespace-nowrap"
+                className="flex flex-wrap items-baseline justify-center lg:justify-start leading-none text-white mb-4 select-none"
               >
-                <span className="font-logo-serif text-5xl sm:text-6xl xl:text-[66px] font-normal tracking-tight">
+                <span className="font-logo-serif text-4xl sm:text-5xl xl:text-[64px] font-normal tracking-tight">
                   People
                 </span>
-                <span className="font-logo-script text-[#E08A45] text-[68px] sm:text-[84px] xl:text-[96px] leading-[0.72] -ml-1 sm:-ml-1.5 mr-[-0.12em] font-normal drop-shadow-[0_6px_18px_rgba(224,138,69,0.35)]">
+                <span className="font-logo-script text-[#E08A45] text-[56px] sm:text-[76px] xl:text-[92px] leading-[0.72] -ml-1 sm:-ml-1.5 mr-[-0.12em] font-normal drop-shadow-[0_6px_18px_rgba(224,138,69,0.35)]">
                   P
                 </span>
-                <span className="font-logo-serif text-5xl sm:text-6xl xl:text-[66px] font-normal tracking-tight">
+                <span className="font-logo-serif text-4xl sm:text-5xl xl:text-[64px] font-normal tracking-tight">
                   ay
                 </span>
-                <span className="font-logo-serif text-2xl sm:text-3xl xl:text-[34px] font-light text-[#F3C89B]/90 ml-1 tracking-wide">
+                <span className="font-logo-serif text-xl sm:text-2xl xl:text-[32px] font-light text-[#F3C89B]/90 ml-1 tracking-wide">
                   360
                 </span>
               </motion.h1>
@@ -1008,7 +1008,7 @@ export default function HeroPage() {
               style={{ scale: governanceScale }}
               className="p-8 sm:p-14 rounded-[3.5rem] bg-white border border-[#E8DFD1] shadow-2xl relative overflow-hidden"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
                 {/* Left Content Column */}
                 <div className="lg:col-span-7">

@@ -54,7 +54,7 @@ export default function LoginFeature() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6EFE8] font-sans antialiased text-[#1C1613] flex items-center justify-center p-3 sm:p-6 md:p-10 relative overflow-x-hidden selection:bg-[#F3E5D4] selection:text-[#1E1714]">
+    <div className="min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden bg-[#F6EFE8] font-sans antialiased text-[#1C1613] flex items-center justify-center p-3 sm:p-4 lg:p-6 relative overflow-x-hidden selection:bg-[#F3E5D4] selection:text-[#1E1714]">
       
       {/* 3D STUDIO SCENE BACKGROUND ELEMENTS */}
       <div className="absolute top-[-10%] left-[-5%] w-[400px] sm:w-[600px] h-[400px] sm:h-[600px] rounded-full bg-gradient-to-br from-[#F5E6D8]/60 to-[#EAD4C3]/40 blur-3xl pointer-events-none" />
@@ -65,17 +65,17 @@ export default function LoginFeature() {
       <div className="absolute top-12 right-20 w-32 h-32 rounded-full bg-gradient-to-b from-white/60 to-[#E8D7C8]/40 shadow-xl backdrop-blur-md opacity-60 pointer-events-none hidden lg:block" />
 
       {/* MAIN DUAL-PANEL GLASS CONTAINER */}
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 relative z-10 items-stretch my-auto">
+      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 relative z-10 items-stretch my-auto">
         
         {/* LEFT STACK: LOGIN CARD & "NEW IN" CARD */}
-        <div className="lg:col-span-7 flex flex-col justify-between space-y-4 sm:space-y-6">
+        <div className="lg:col-span-7 flex flex-col justify-between gap-4">
           
           {/* GLASSMORPHISM LOGIN CARD */}
-          <div className="p-5 sm:p-8 md:p-10 rounded-[2rem] sm:rounded-[2.8rem] bg-white/50 backdrop-blur-2xl border border-white/70 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+          <div className="p-5 sm:p-6 lg:p-7 rounded-[2rem] sm:rounded-[2.4rem] bg-white/50 backdrop-blur-2xl border border-white/70 shadow-2xl relative overflow-hidden flex flex-col justify-between">
             <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-b from-white/30 to-transparent rounded-full blur-2xl pointer-events-none" />
 
             {/* Header: Logo & Home Button & Sign up action */}
-            <div className="flex items-center justify-between mb-6 sm:mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
               <div className="flex items-center gap-3">
                 <button 
                   type="button"
@@ -99,7 +99,7 @@ export default function LoginFeature() {
             </div>
 
             {/* Form Title & SSO Pill */}
-            <div className="flex items-center justify-between mb-4 sm:mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-[#1C1613]">Log in</h1>
               <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-white/80 border border-white/90 shadow-2xs text-[11px] sm:text-xs font-medium text-[#4A3E37]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#B86B30]" />
@@ -210,7 +210,7 @@ export default function LoginFeature() {
           </div>
 
           {/* BOTTOM LEFT: "NEW IN" FEATURE CARD */}
-          <div className="p-5 sm:p-8 rounded-[1.8rem] sm:rounded-[2.2rem] bg-[#1C1613] text-white shadow-xl flex items-center sm:items-end justify-between relative overflow-hidden">
+          <div className="p-4 sm:p-5 lg:p-6 rounded-[1.8rem] sm:rounded-[2rem] bg-[#1C1613] text-white shadow-xl flex flex-col sm:flex-row sm:items-end items-start justify-between gap-3 relative overflow-hidden">
             <div className="space-y-0.5">
               <span className="text-xl sm:text-3xl font-extrabold tracking-tight block text-white">New in</span>
               <p className="text-xs sm:text-sm text-white/70">PeoplePay Connected Flow</p>
@@ -229,7 +229,7 @@ export default function LoginFeature() {
 
         {/* RIGHT PANEL: LIVE INTERACTIVE WIDGET CARD (Desktop Only) */}
         <div className="hidden lg:flex lg:col-span-5 flex-col">
-          <div className="h-full p-6 sm:p-8 md:p-10 rounded-[2rem] sm:rounded-[2.8rem] bg-white/85 backdrop-blur-xl border border-white/60 shadow-2xl flex flex-col justify-between relative overflow-hidden min-h-[420px] sm:min-h-[520px]">
+          <div className="h-full p-6 lg:p-7 rounded-[2rem] sm:rounded-[2.4rem] bg-white/85 backdrop-blur-xl border border-white/60 shadow-2xl flex flex-col justify-between relative overflow-hidden">
             
             {/* MOUNTAIN BACKGROUND IMAGE WITH SUBTLE TRANSPARENCY */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[2rem] sm:rounded-[2.8rem] -z-0">
@@ -258,7 +258,7 @@ export default function LoginFeature() {
             </div>
 
             {/* Center Area: Terracotta Glowing Orb & Live Schedule info */}
-            <div className="my-6 sm:my-8 relative z-10 flex items-center justify-between">
+            <div className="my-4 xl:my-6 relative z-10 flex items-center justify-between gap-3">
               <div className="space-y-1 text-xs text-[#4A3E37] relative z-10">
                 <span className="font-bold text-[#1C1613] text-xs sm:text-sm block">18 PM</span>
                 <p className="font-medium text-[#655951]">Corporate HQ</p>
@@ -266,9 +266,9 @@ export default function LoginFeature() {
               </div>
 
               {/* Terracotta Orb Graphic */}
-              <div className="w-28 h-28 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-[#FF7A00] via-[#FF9335] to-[#FFA756] shadow-2xl shadow-orange-500/30 animate-pulse-glow flex items-center justify-center text-white relative">
-                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-white animate-spin-slow" />
+              <div className="w-28 h-28 xl:w-40 xl:h-40 rounded-full bg-gradient-to-tr from-[#FF7A00] via-[#FF9335] to-[#FFA756] shadow-2xl shadow-orange-500/30 animate-pulse-glow flex items-center justify-center text-white relative shrink-0">
+                <div className="w-16 h-16 xl:w-24 xl:h-24 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 xl:w-8 xl:h-8 text-white animate-spin-slow" />
                 </div>
               </div>
             </div>
