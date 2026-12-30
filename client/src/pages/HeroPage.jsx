@@ -327,24 +327,48 @@ export default function HeroPage() {
             </motion.p>
 
             {/* Buttons */}
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center gap-4 mb-12 w-full sm:w-auto">
-              <a 
-                href="#workflow"
-                onClick={(e) => scrollToSection(e, 'workflow')}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#1C1613] text-white font-semibold text-base shadow-lg hover:bg-[#B86B30] transition-all hover:scale-[1.02] flex items-center justify-center gap-2 group cursor-pointer"
+            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 mb-10 w-full sm:w-auto">
+              <a
+                href="/login"
+                className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-[#1C1613] text-white font-semibold text-sm sm:text-base shadow-lg hover:bg-[#B86B30] transition-all hover:scale-[1.02] flex items-center justify-center gap-2 group cursor-pointer"
               >
-                Explore PeoplePay360
-                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                Launch PeoplePay360
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </a>
-              <a 
-                href="#connected-system"
-                onClick={(e) => scrollToSection(e, 'connected-system')}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-[#1C1613] font-semibold text-base border border-[#E8DFD1] shadow-sm hover:bg-[#F4EFEA] transition flex items-center justify-center gap-2 cursor-pointer"
+              <a
+                href="#core-platform"
+                onClick={(e) => scrollToSection(e, 'core-platform')}
+                className="w-full sm:w-auto px-8 py-3.5 sm:py-4 rounded-full bg-white text-[#1C1613] font-semibold text-sm sm:text-base border border-[#E8DFD1] shadow-sm hover:bg-[#F4EFEA] transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                See How It Works
+                Explore Modules
               </a>
+            </motion.div>
+
+            {/* Compact SaaS Module Strip */}
+            <motion.div
+              variants={fadeUp}
+              className="w-full max-w-3xl flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 text-[11px] sm:text-xs font-semibold text-[#655951]"
+            >
+              {[
+                { label: 'Employees', target: 'core-platform' },
+                { label: 'Contracts & Schedules', target: 'core-platform' },
+                { label: 'Attendance', target: 'core-platform' },
+                { label: 'Time Off', target: 'core-platform' },
+                { label: 'Payroll Engine', target: 'payroll-engine' },
+                { label: 'PDF Payslips', target: 'workflow' },
+              ].map((mod) => (
+                <a
+                  key={mod.label}
+                  href={`#${mod.target}`}
+                  onClick={(e) => scrollToSection(e, mod.target)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 hover:bg-white border border-[#E8DFD1] hover:border-[#B86B30]/50 text-[#4A3E37] hover:text-[#1C1613] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#B86B30]" />
+                  {mod.label}
+                </a>
+              ))}
             </motion.div>
 
           </motion.div>
@@ -1274,14 +1298,14 @@ export default function HeroPage() {
             </div>
 
             <p className="text-white/40 font-mono text-[10px] sm:text-xs mt-4 tracking-widest uppercase">
-              Connected Operational HR & Payroll Platform
+              Unified HR, Attendance, Time Off &amp; Payroll SaaS
             </p>
           </div>
 
           {/* Footer Copyright Bar */}
           <div className="pt-6 border-t border-white/10 text-center text-white/40 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p>© 2026 PeoplePay Inc. All rights reserved.</p>
-            <p className="font-mono text-[11px]">All-in-One HR & Payroll Ecosystem</p>
+            <p>© 2026 PeoplePay360. All rights reserved.</p>
+            <p className="font-mono text-[11px]">5 Roles • Connected Payroll Engine • PDF Payslips</p>
           </div>
         </div>
       </footer>
